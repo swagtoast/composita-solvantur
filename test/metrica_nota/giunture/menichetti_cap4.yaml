@@ -1,0 +1,238 @@
+# Testi-cardine per le giunture fra parole (proposta B2 del quadro su
+# Menichetti, Metrica italiana, cap. 4; 2026-10-06).
+#
+# Versi citati da Menichetti nel cap. 4, con la lettura che lui segna:
+# ^ = sinalefe, ˅ = dialefe (dove non segna nulla vale la lettura di
+# partenza del programma). Solo autori di pubblico dominio: restano fuori
+# i due versi di Quasimodo (diritti fino al 2038), che lo script del
+# quadro nella cartella del progetto controlla comunque.
+#
+# Sono attese per il reticolo, non per la lettura di partenza: molti
+# versi sono scelti apposta da Menichetti per mostrare la dialefe. Il
+# test controlla che ogni giuntura che Menichetti segna sia un bivio del
+# programma, e che con i suoi segni alle giunture il verso possa avere il
+# nome atteso, con i bivi dentro le parole liberi (la lettura giusta è
+# raggiungibile nel reticolo). Si confronta il nome e non il numero
+# di posizioni perché in fine di verso «via», «miei», «abbandonai» col
+# dittongo di partenza danno una posizione in meno e un verso tronco: il
+# nome resta lo stesso.
+#
+# «in_attesa»: versi in cui il problema sta dentro una parola, non nella
+# giuntura; il test li segna come attesi in errore. Fino al 2026-10-07 ce
+# n'erano 7, con due vocali forti che Menichetti conta in una sillaba
+# (godea, eroe, Mediterraneo): passano da quando la sineresi è
+# un'alternativa (sezione nessi_vocalici di regole/scansione.yaml).
+
+- segni: "con le mani^ alla schiena˅ e^ il volto^ abbronzato"
+  denominazione: tredecasillabo
+  fonte: "Pavese, I mari del Sud 69 (Menichetti, Metrica italiana, p. 358)"
+- segni: "sulla prua˅ il fanale, ma^ il fiume^ è deserto"
+  denominazione: tredecasillabo
+  fonte: "Pavese, Crepuscolo di sabbiatori 33 (Menichetti, Metrica italiana, p. 355)"
+- segni: "baciò la sua petrosa^ Itaca^ Ulisse"
+  denominazione: endecasillabo
+  fonte: "Foscolo, A Zacinto 11 (Menichetti, Metrica italiana, p. 351)"
+- segni: "Antichissime˅ ombre,^ e brancolando"
+  denominazione: endecasillabo
+  fonte: "Foscolo, Sepolcri 281 (Menichetti, Metrica italiana, p. 353)"
+- segni: "l'orecchio^ avido^ e l'occhio^ indarno^ aperto"
+  denominazione: endecasillabo
+  fonte: "Leopardi, Il primo amore 45 (Menichetti, Metrica italiana, p. 351)"
+- segni: "E dove^ io tristo^ ed affannato^ e stanco"
+  denominazione: endecasillabo
+  fonte: "Leopardi, Il primo amore 22 (Menichetti, Metrica italiana, p. 356)"
+- segni: "nessun de' tuoi? L'armi, qua l'armi:^ io solo"
+  denominazione: endecasillabo
+  fonte: "Leopardi, All'Italia 37 (Menichetti, Metrica italiana, p. 356)"
+- segni: "Bell'opra^ hai tolta^ e di ch'amor ti rende"
+  denominazione: endecasillabo
+  fonte: "Leopardi, Sopra il monumento di Dante 32 (Menichetti, Metrica italiana, p. 350)"
+- segni: "Al vincitor? Legge?^ Oh! ne' detti miei"
+  denominazione: endecasillabo
+  fonte: "Manzoni, Adelchi V 185 (Menichetti, Metrica italiana, p. 353)"
+- segni: "Tu credi che˅ a me tuo pensier mei"
+  denominazione: endecasillabo
+  fonte: "Dante, Paradiso 15 55 (Menichetti, Metrica italiana, p. 334)"
+- segni: "e colsi^ un ramicel da˅ un gran pruno"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 13 32 (Menichetti, Metrica italiana, p. 336)"
+- segni: "Fu˅ a quel tempo sì com'ora^ è putta"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 11 114 (Menichetti, Metrica italiana, p. 334)"
+- segni: "concreato fu˅ ordine^ e costrutto"
+  denominazione: endecasillabo
+  fonte: "Dante, Paradiso 29 31 (Menichetti, Metrica italiana, p. 335)"
+- segni: "Io non Enëa,˅ io non Paulo sono"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 2 32 (Menichetti, Metrica italiana, p. 345)"
+- segni: "che˅ è˅ occulto come^ in erba l'angue"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 7 84 (Menichetti, Metrica italiana, p. 345)"
+- segni: "e˅ or s'accoscia^ e˅ ora^ è^ in piedi stante"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 18 132 (Menichetti, Metrica italiana, p. 345)"
+- segni: "molto soffrì nel glorïoso^ acquisto"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 1 1 4 (Menichetti, Metrica italiana, p. 343)"
+- segni: "fera^ a gli^ uomini parve,^ uomo^ a le belve"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 2 40 8 (Menichetti, Metrica italiana, p. 343)"
+- segni: "Or chi˅ è quell'eroe che tanta parte"
+  denominazione: endecasillabo
+  fonte: "Parini, Mezzogiorno 452 (Menichetti, Metrica italiana, p. 343)"
+- segni: "e stanco chi 'l pesasse^ a˅ oncia^ a˅ oncia"
+  denominazione: endecasillabo
+  fonte: "Dante, Paradiso 9 57 (Menichetti, Metrica italiana, p. 345)"
+- segni: "Ma voi,˅ occhi beati,^ ond'io soffersi"
+  denominazione: endecasillabo
+  fonte: "Petrarca, Rerum vulgarium fragmenta 95 5 (Menichetti, Metrica italiana, p. 344)"
+- segni: "vedea˅ io te segnata^ in su la strada"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 12 38 (Menichetti, Metrica italiana, p. 345)"
+- segni: "Alfa˅ e˅ O˅ è di quanta scrittura"
+  denominazione: endecasillabo
+  fonte: "Dante, Paradiso 26 17 (Menichetti, Metrica italiana, p. 346)"
+- segni: "Oh, questa^ è˅ a˅ udir sì cosa nuova"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 13 145 (Menichetti, Metrica italiana, p. 346)"
+- segni: "che la verace via˅ abbandonai"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 1 12 (Menichetti, Metrica italiana, p. 355)"
+- segni: "a far lor pro˅ o˅ a fuggir lor danno"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 2 110 (Menichetti, Metrica italiana, p. 346)"
+- segni: "venendo qui,˅ è˅ affannata tanto"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 2 111 (Menichetti, Metrica italiana, p. 346)"
+- segni: "Tal era˅ io˅ in quella turba spessa"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 6 10 (Menichetti, Metrica italiana, p. 347)"
+- segni: "del quale^ oggi vorrebbe,^ et non pò,^ aitarme"
+  denominazione: endecasillabo
+  fonte: "Petrarca, Rerum vulgarium fragmenta 2 14 (Menichetti, Metrica italiana, p. 344)"
+- segni: "succhi^ amari^ ingannato^ intanto^ ei beve"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 1 3 7 (Menichetti, Metrica italiana, p. 344)"
+- segni: "che quella dove^ i venti˅ Eolo^ istiga"
+  denominazione: endecasillabo
+  fonte: "Ariosto, Orlando furioso 10 70 6 (Menichetti, Metrica italiana, p. 344)"
+- segni: "ed elli^ a noi:˅ O˅ anime che giunte"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 13 139 (Menichetti, Metrica italiana, p. 346)"
+- segni: "così^ anco^ i tuoi nemici^ affida,^ e^ invita"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 4 39 7 (Menichetti, Metrica italiana, p. 343)"
+- segni: "è˅ or commesso^ il nostro capo Roma"
+  denominazione: endecasillabo
+  fonte: "Petrarca, Rerum vulgarium fragmenta 53 20 (Menichetti, Metrica italiana, p. 343)"
+- segni: "tu^ al fin de l'opra^ i neghittosi^ affretta"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 1 16 6 (Menichetti, Metrica italiana, p. 343)"
+- segni: "come la strage più˅ e più s'ingrossa"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 3 41 2 (Menichetti, Metrica italiana, p. 343)"
+- segni: "il buon popol di Cristo^ unqua si veda"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 1 5 2 (Menichetti, Metrica italiana, p. 343)"
+- segni: "e le nebbie^ atre^ e folte dei sospiri"
+  denominazione: endecasillabo
+  fonte: "Ariosto, son. XXXV 11 (Menichetti, Metrica italiana, p. 343)"
+- segni: "per più˅ alta cagione^ il tempo chiede"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 2 36 2 (Menichetti, Metrica italiana, p. 343)"
+- segni: "in che la vide,^ esca continua^ al foco"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 1 48 8 (Menichetti, Metrica italiana, p. 344)"
+- segni: "godea^ in mirarlo,^ e^ in ragionar con esso"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 1 77 6 (Menichetti, Metrica italiana, p. 344)"
+- segni: "per voi conven ch'io˅ arda,^ e 'n voi respire"
+  denominazione: endecasillabo
+  fonte: "Petrarca, Rerum vulgarium fragmenta 267 9 (Menichetti, Metrica italiana, p. 344)"
+- segni: "a l'alta^ impresa;^ ei capitan fia d'essa"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 1 12 6 (Menichetti, Metrica italiana, p. 344)"
+- segni: "Prima che più^ io ne parli,^ io vo'^ in Olanda"
+  denominazione: endecasillabo
+  fonte: "Ariosto, Orlando furioso 9 93 5 (Menichetti, Metrica italiana, p. 344)"
+- segni: "né farò˅ io;˅ et se pur talor fuggo"
+  denominazione: endecasillabo
+  fonte: "Petrarca, Rerum vulgarium fragmenta 127 92 (Menichetti, Metrica italiana, p. 345)"
+- segni: "nel mar Mediterraneo^ ai Saracini"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 1 79 4 (Menichetti, Metrica italiana, p. 345)"
+- segni: "che Medea^ ai figli^ o Progne stata sia"
+  denominazione: endecasillabo
+  fonte: "Ariosto, Orlando furioso 3 52 8 (Menichetti, Metrica italiana, p. 345)"
+- segni: "Ma quando di sua^ aíta^ ella ne privi"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 2 86 1 (Menichetti, Metrica italiana, p. 345)"
+- segni: "e^ invan l'Inferno vi si^ oppose,^ e^ in vano"
+  denominazione: endecasillabo
+  fonte: "Tasso, Gerusalemme liberata 1 1 5 (Menichetti, Metrica italiana, p. 345)"
+- segni: "di mia speranza^ ho^ in te la maggior parte"
+  denominazione: endecasillabo
+  fonte: "Petrarca, Rerum vulgarium fragmenta 53 25 (Menichetti, Metrica italiana, p. 345)"
+- segni: "Tu vuo' saper chi˅ è^ in questa lumera"
+  denominazione: endecasillabo
+  fonte: "Dante, Paradiso 9 112 (Menichetti, Metrica italiana, p. 345)"
+- segni: "conducerlo^ a vederti^ e˅ a˅ udirti"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 1 69 (Menichetti, Metrica italiana, p. 346)"
+- segni: "memoria^ o˅ uso^ a l'amoroso canto"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 2 107 (Menichetti, Metrica italiana, p. 346)"
+- segni: "tre dolci^ et cari nomi^ hai^ in te raccolti"
+  denominazione: endecasillabo
+  fonte: "Petrarca, Rerum vulgarium fragmenta 366 46 (Menichetti, Metrica italiana, p. 346)"
+- segni: "tu˅ hai˅ i piedi^ in su picciola spera"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 34 116 (Menichetti, Metrica italiana, p. 346)"
+- segni: "non è ladron, né˅ io˅ anima fuia"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 12 90 (Menichetti, Metrica italiana, p. 346)"
+- segni: "fu'˅ io˅ a lui men cara^ e men gradita"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 30 129 (Menichetti, Metrica italiana, p. 347)"
+- segni: "E tu che se' costì,˅ anima viva"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 3 88 (Menichetti, Metrica italiana, p. 354)"
+- segni: "Colui che più siede^ alto e fa sembianti"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 7 91 (Menichetti, Metrica italiana, p. 351)"
+- segni: "Non corse mai sì tosto^ acqua per doccia"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 23 46 (Menichetti, Metrica italiana, p. 351)"
+- segni: "quindi seder cantando^ anime vidi"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 7 83 (Menichetti, Metrica italiana, p. 351)"
+- segni: "che con le sue˅ ancor non mi chiudessi"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 9 60 (Menichetti, Metrica italiana, p. 354)"
+- segni: "ch'e' fu de l'alma Roma^ e di suo^ impero"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 2 20 (Menichetti, Metrica italiana, p. 354)"
+- segni: "e 'l sole^ er'alto già più che due˅ ore"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 9 44 (Menichetti, Metrica italiana, p. 354)"
+- segni: "con le quai la tua˅ Etica pertratta"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 11 80 (Menichetti, Metrica italiana, p. 356)"
+- segni: "onde cessar le sue˅ opere biece"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 25 31 (Menichetti, Metrica italiana, p. 356)"
+- segni: "nel mondo sù dovria˅ esser gradita"
+  denominazione: endecasillabo
+  fonte: "Dante, Inferno 16 42 (Menichetti, Metrica italiana, p. 356)"
+- segni: "che riceve da˅ Euro maggior briga"
+  denominazione: endecasillabo
+  fonte: "Dante, Paradiso 8 69 (Menichetti, Metrica italiana, p. 357)"
+- segni: "m'andava˅ io per l'aere^ amaro^ e sozzo"
+  denominazione: endecasillabo
+  fonte: "Dante, Purgatorio 16 13 (Menichetti, Metrica italiana, p. 357)"
+- segni: "punto del cerchio^ in che˅ avanti s'era"
+  denominazione: endecasillabo
+  fonte: "Dante, Paradiso 11 14 (Menichetti, Metrica italiana, p. 350)"
+- segni: "ma per sé stessa pur fu^ ella sbandita"
+  denominazione: endecasillabo
+  fonte: "Dante, Paradiso 7 37 (Menichetti, Metrica italiana, p. 354)"

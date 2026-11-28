@@ -1,0 +1,259 @@
+# Lessico curato manualmente degli accenti di parola (parole plurisillabiche
+# di pronuncia standard non controversa e forestierismi con sillabazione
+# fonetica: Menichetti, Metrica italiana, 1993, pp. 297, 318).
+# I monosillabi sono esclusi da questo elenco e trattati nella sezione
+# `accento_di_frase` di regole/scansione.yaml (Menichetti, 1993, pp. 330-336).
+#
+# "tonica" indica l'indice (a partire da 0) della sillaba tonica rispetto
+# alla sillabazione metrica prodotta da metrica/sillabazione.py.
+versione: "2026-10-07"
+voci:
+  ascoltami: {sillabe: [a, scol, ta, mi], tonica: 1}
+  però: {sillabe: [pe, "rò"], tonica: 1}
+  posso: {sillabe: [pos, so], tonica: 0}
+  ancora: {sillabe: [an, co, ra], tonica: 1}
+  dirti: {sillabe: [dir, ti], tonica: 0}
+  cosa: {sillabe: [co, sa], tonica: 0}
+  voglio: {sillabe: [vo, glio], tonica: 0}
+  mezzo: {sillabe: [mez, zo], tonica: 0}
+  cammin: {sillabe: [cam, "min"], tonica: 1}
+  nostra: {sillabe: ["no", "stra"], tonica: 0}
+  vita: {sillabe: [vi, ta], tonica: 0}
+  alberi: {sillabe: ["al", be, ri], tonica: 0}
+  alla: {sillabe: ["al", la], tonica: 0}
+  alle: {sillabe: ["al", le], tonica: 0}
+  allora: {sillabe: [al, "lo", ra], tonica: 1}
+  alto: {sillabe: ["al", to], tonica: 0}
+  altri: {sillabe: ["al", tri], tonica: 0}
+  altro: {sillabe: ["al", tro], tonica: 0}
+  amore: {sillabe: [a, "mo", re], tonica: 1}
+  anche: {sillabe: ["an", "che"], tonica: 0}
+  anima: {sillabe: ["a", ni, ma], tonica: 0}
+  anni: {sillabe: ["an", ni], tonica: 0}
+  appena: {sillabe: [ap, "pe", na], tonica: 1}
+  bambino: {sillabe: ["bam", "bi", "no"], tonica: 1}
+  basta: {sillabe: ["ba", sta], tonica: 0}
+  bella: {sillabe: ["bel", la], tonica: 0}
+  bello: {sillabe: ["bel", lo], tonica: 0}
+  bene: {sillabe: ["be", ne], tonica: 0}
+  bianca: {sillabe: ["bian", ca], tonica: 0}
+  bianco: {sillabe: ["bian", co], tonica: 0}
+  bocca: {sillabe: ["boc", ca], tonica: 0}
+  buio: {sillabe: [bu, io], tonica: 0}
+  canto: {sillabe: ["can", to], tonica: 0}
+  capelli: {sillabe: [ca, "pel", li], tonica: 1}
+  casa: {sillabe: ["ca", sa], tonica: 0}
+  case: {sillabe: ["ca", se], tonica: 0}
+  certo: {sillabe: ["cer", to], tonica: 0}
+  cielo: {sillabe: ["cie", lo], tonica: 0}
+  città: {sillabe: [cit, "tà"], tonica: 1}
+  colle: {sillabe: ["col", le], tonica: 0}
+  colore: {sillabe: [co, "lo", re], tonica: 1}
+  come: {sillabe: ["co", me], tonica: 0}
+  contro: {sillabe: ["con", tro], tonica: 0}
+  corpo: {sillabe: ["cor", po], tonica: 0}
+  cose: {sillabe: ["co", se], tonica: 0}
+  così: {sillabe: [co, "sì"], tonica: 1}
+  cuore: {sillabe: ["cuo", re], tonica: 0}
+  "d'oro": {sillabe: ["d'o", ro], tonica: 0}
+  "d'una": {sillabe: ["d'u", na], tonica: 0}
+  dalla: {sillabe: ["dal", la], tonica: 0}
+  dalle: {sillabe: ["dal", le], tonica: 0}
+  degli: {sillabe: ["de", gli], tonica: 0}
+  della: {sillabe: ["del", la], tonica: 0}
+  delle: {sillabe: ["del", le], tonica: 0}
+  dentro: {sillabe: ["den", tro], tonica: 0}
+  dice: {sillabe: ["di", ce], tonica: 0}
+  dietro: {sillabe: ["die", tro], tonica: 0}
+  dire: {sillabe: ["di", re], tonica: 0}
+  dolce: {sillabe: ["dol", ce], tonica: 0}
+  dolore: {sillabe: [do, "lo", re], tonica: 1}
+  donna: {sillabe: ["don", na], tonica: 0}
+  donne: {sillabe: ["don", ne], tonica: 0}
+  dopo: {sillabe: ["do", po], tonica: 0}
+  dove: {sillabe: ["do", ve], tonica: 0}
+  ecco: {sillabe: ["ec", co], tonica: 0}
+  era: {sillabe: ["e", ra], tonica: 0}
+  ero: {sillabe: ["e", ro], tonica: 0}
+  essere: {sillabe: ["es", se, re], tonica: 0}
+  faccia: {sillabe: ["fac", cia], tonica: 0}
+  fanno: {sillabe: ["fan", "no"], tonica: 0}
+  fare: {sillabe: ["fa", re], tonica: 0}
+  fatto: {sillabe: ["fat", to], tonica: 0}
+  fiamma: {sillabe: ["fiam", ma], tonica: 0}
+  fine: {sillabe: ["fi", ne], tonica: 0}
+  finestra: {sillabe: [fi, "ne", stra], tonica: 1}
+  fino: {sillabe: ["fi", "no"], tonica: 0}
+  fiore: {sillabe: ["fio", re], tonica: 0}
+  fiori: {sillabe: ["fio", ri], tonica: 0}
+  fiume: {sillabe: ["fiu", me], tonica: 0}
+  foglie: {sillabe: ["fo", glie], tonica: 0}
+  fondo: {sillabe: ["fon", do], tonica: 0}
+  forse: {sillabe: ["for", se], tonica: 0}
+  fuoco: {sillabe: ["fuo", co], tonica: 0}
+  fuori: {sillabe: ["fuo", ri], tonica: 0}
+  genova: {sillabe: ["ge", "no", "va"], tonica: 0}
+  gente: {sillabe: ["gen", te], tonica: 0}
+  gioia: {sillabe: ["gio", ia], tonica: 0}
+  giorni: {sillabe: ["gior", ni], tonica: 0}
+  giorno: {sillabe: ["gior", "no"], tonica: 0}
+  grande: {sillabe: ["gran", de], tonica: 0}
+  grandi: {sillabe: ["gran", di], tonica: 0}
+  grazia: {sillabe: ["gra", zia], tonica: 0}
+  guarda: {sillabe: ["guar", da], tonica: 0}
+  guardo: {sillabe: ["guar", do], tonica: 0}
+  hanno: {sillabe: ["han", "no"], tonica: 0}
+  intorno: {sillabe: ["in", "tor", "no"], tonica: 1}
+  "l'acqua": {sillabe: ["l'ac", qua], tonica: 0}
+  "l'amore": {sillabe: ["l'a", "mo", re], tonica: 1}
+  "l'anima": {sillabe: ["l'a", ni, ma], tonica: 0}
+  "l'aria": {sillabe: ["l'a", ria], tonica: 0}
+  "l'ombra": {sillabe: ["l'om", bra], tonica: 0}
+  "l'ora": {sillabe: ["l'o", ra], tonica: 0}
+  "l'uomo": {sillabe: ["l'uo", mo], tonica: 0}
+  lontano: {sillabe: ["lon", "ta", "no"], tonica: 1}
+  loro: {sillabe: ["lo", ro], tonica: 0}
+  luce: {sillabe: ["lu", ce], tonica: 0}
+  luci: {sillabe: ["lu", ci], tonica: 0}
+  luna: {sillabe: ["lu", na], tonica: 0}
+  lungo: {sillabe: ["lun", go], tonica: 0}
+  madre: {sillabe: ["ma", dre], tonica: 0}
+  male: {sillabe: ["ma", le], tonica: 0}
+  mani: {sillabe: ["ma", ni], tonica: 0}
+  mano: {sillabe: ["ma", "no"], tonica: 0}
+  mare: {sillabe: ["ma", re], tonica: 0}
+  mentre: {sillabe: ["men", tre], tonica: 0}
+  mille: {sillabe: ["mil", le], tonica: 0}
+  molto: {sillabe: ["mol", to], tonica: 0}
+  mondo: {sillabe: ["mon", do], tonica: 0}
+  morire: {sillabe: [mo, "ri", re], tonica: 1}
+  morte: {sillabe: ["mor", te], tonica: 0}
+  morti: {sillabe: ["mor", ti], tonica: 0}
+  muro: {sillabe: ["mu", ro], tonica: 0}
+  nella: {sillabe: ["nel", la], tonica: 0}
+  nelle: {sillabe: ["nel", le], tonica: 0}
+  nero: {sillabe: ["ne", ro], tonica: 0}
+  nessuno: {sillabe: ["nes", "su", "no"], tonica: 1}
+  niente: {sillabe: ["nien", te], tonica: 0}
+  nome: {sillabe: ["no", me], tonica: 0}
+  nostro: {sillabe: ["no", stro], tonica: 0}
+  notte: {sillabe: ["not", te], tonica: 0}
+  nulla: {sillabe: ["nul", la], tonica: 0}
+  nuova: {sillabe: ["nuo", va], tonica: 0}
+  nuovo: {sillabe: ["nuo", vo], tonica: 0}
+  occhi: {sillabe: ["oc", "chi"], tonica: 0}
+  oggi: {sillabe: ["og", gi], tonica: 0}
+  ogni: {sillabe: ["o", "gni"], tonica: 0}
+  oltre: {sillabe: ["ol", tre], tonica: 0}
+  ora: {sillabe: ["o", ra], tonica: 0}
+  ore: {sillabe: ["o", re], tonica: 0}
+  ormai: {sillabe: [or, "mai"], tonica: 1}
+  pace: {sillabe: ["pa", ce], tonica: 0}
+  paese: {sillabe: [pa, "e", se], tonica: 1}
+  parola: {sillabe: [pa, "ro", la], tonica: 1}
+  parole: {sillabe: [pa, "ro", le], tonica: 1}
+  parte: {sillabe: ["par", te], tonica: 0}
+  passa: {sillabe: ["pas", sa], tonica: 0}
+  passo: {sillabe: ["pas", so], tonica: 0}
+  pena: {sillabe: ["pe", na], tonica: 0}
+  pensiero: {sillabe: [pen, "sie", ro], tonica: 1}
+  penso: {sillabe: ["pen", so], tonica: 0}
+  perché: {sillabe: ["per", "ché"], tonica: 1}
+  piano: {sillabe: ["pia", "no"], tonica: 0}
+  piccola: {sillabe: ["pic", co, la], tonica: 0}
+  piccolo: {sillabe: ["pic", co, lo], tonica: 0}
+  piedi: {sillabe: ["pie", di], tonica: 0}
+  pioggia: {sillabe: ["piog", gia], tonica: 0}
+  poco: {sillabe: ["po", co], tonica: 0}
+  polvere: {sillabe: ["pol", ve, re], tonica: 0}
+  porta: {sillabe: ["por", ta], tonica: 0}
+  prima: {sillabe: ["pri", ma], tonica: 0}
+  primavera: {sillabe: [pri, ma, "ve", ra], tonica: 2}
+  pure: {sillabe: ["pu", re], tonica: 0}
+  qualche: {sillabe: ["qual", "che"], tonica: 0}
+  quando: {sillabe: ["quan", do], tonica: 0}
+  quanto: {sillabe: ["quan", to], tonica: 0}
+  quasi: {sillabe: ["qua", si], tonica: 0}
+  quella: {sillabe: ["quel", la], tonica: 0}
+  quelle: {sillabe: ["quel", le], tonica: 0}
+  quello: {sillabe: ["quel", lo], tonica: 0}
+  questa: {sillabe: ["que", sta], tonica: 0}
+  queste: {sillabe: ["que", ste], tonica: 0}
+  questi: {sillabe: ["que", sti], tonica: 0}
+  questo: {sillabe: ["que", sto], tonica: 0}
+  rosa: {sillabe: ["ro", sa], tonica: 0}
+  rosso: {sillabe: ["ros", so], tonica: 0}
+  sangue: {sillabe: ["san", gue], tonica: 0}
+  sarà: {sillabe: [sa, "rà"], tonica: 1}
+  sempre: {sillabe: ["sem", pre], tonica: 0}
+  sento: {sillabe: ["sen", to], tonica: 0}
+  senza: {sillabe: ["sen", za], tonica: 0}
+  sera: {sillabe: ["se", ra], tonica: 0}
+  sguardo: {sillabe: ["sguar", do], tonica: 0}
+  siamo: {sillabe: ["sia", mo], tonica: 0}
+  signore: {sillabe: ["si", "gno", "re"], tonica: 1}
+  silenzio: {sillabe: [si, "len", zio], tonica: 1}
+  sogno: {sillabe: ["so", "gno"], tonica: 0}
+  sola: {sillabe: ["so", la], tonica: 0}
+  sole: {sillabe: ["so", le], tonica: 0}
+  solo: {sillabe: ["so", lo], tonica: 0}
+  soltanto: {sillabe: [sol, "tan", to], tonica: 1}
+  sonno: {sillabe: ["son", "no"], tonica: 0}
+  sono: {sillabe: ["so", "no"], tonica: 0}
+  sopra: {sillabe: ["so", pra], tonica: 0}
+  sotto: {sillabe: ["sot", to], tonica: 0}
+  specchio: {sillabe: ["spec", "chio"], tonica: 0}
+  stato: {sillabe: ["sta", to], tonica: 0}
+  stelle: {sillabe: ["stel", le], tonica: 0}
+  stesso: {sillabe: ["stes", so], tonica: 0}
+  storia: {sillabe: ["sto", ria], tonica: 0}
+  strada: {sillabe: ["stra", da], tonica: 0}
+  sulla: {sillabe: ["sul", la], tonica: 0}
+  sulle: {sillabe: ["sul", le], tonica: 0}
+  suono: {sillabe: ["suo", "no"], tonica: 0}
+  tanto: {sillabe: ["tan", to], tonica: 0}
+  tempo: {sillabe: ["tem", po], tonica: 0}
+  terra: {sillabe: ["ter", ra], tonica: 0}
+  testa: {sillabe: ["te", sta], tonica: 0}
+  triste: {sillabe: ["tri", ste], tonica: 0}
+  troppo: {sillabe: ["trop", po], tonica: 0}
+  tutta: {sillabe: ["tut", ta], tonica: 0}
+  tutte: {sillabe: ["tut", te], tonica: 0}
+  tutti: {sillabe: ["tut", ti], tonica: 0}
+  tutto: {sillabe: ["tut", to], tonica: 0}
+  uomini: {sillabe: ["uo", mi, ni], tonica: 0}
+  uomo: {sillabe: ["uo", mo], tonica: 0}
+  vecchio: {sillabe: ["vec", "chio"], tonica: 0}
+  vedere: {sillabe: [ve, "de", re], tonica: 1}
+  vedo: {sillabe: ["ve", do], tonica: 0}
+  vento: {sillabe: ["ven", to], tonica: 0}
+  verde: {sillabe: ["ver", de], tonica: 0}
+  vero: {sillabe: ["ve", ro], tonica: 0}
+  verso: {sillabe: ["ver", so], tonica: 0}
+  viso: {sillabe: ["vi", so], tonica: 0}
+  vivo: {sillabe: ["vi", vo], tonica: 0}
+  voce: {sillabe: ["vo", ce], tonica: 0}
+  volta: {sillabe: ["vol", ta], tonica: 0}
+  vuoto: {sillabe: ["vuo", to], tonica: 0}
+
+# Parole straniere con la loro pronuncia (regola provvisoria S20, adottata
+# il 2026-10-14 da Menichetti, ground truth del progetto): «tutte le parole
+# non italiane dovrebbero in linea di principio serbare la sillabazione che
+# hanno nella lingua di appartenenza» (Metrica italiana, p. 297); «con
+# vocaboli stranieri, dovrebbe esser tenuto conto della loro pronuncia»
+# (p. 318). Qui le sillabe NON sono quelle del sillabatore: sono le sillabe
+# pronunciate, scritte con tutte le lettere della parola, e il programma le
+# usa al posto della divisione italiana. Una voce per parola, solo dove la
+# pronuncia è certa.
+pronuncia_straniera:
+  # Menichetti, p. 318: Quasimodo, «nella prigione di Versailles. I due»
+  # (Notizia di cronaca, v. 15) «è un normale endecasillabo»: Ver-sài̯ ^I,
+  # dove la semivocale con «I» occupa la sede dopo «sà». Contato come due
+  # sillabe chiuse da consonante («Ver-sailles», poi «I»), il conto e
+  # l'accento in 8ª sono gli stessi.
+  versailles: {sillabe: [ver, sailles], tonica: 1}
+  # Quasimodo, Notizia di cronaca, v. 14: «la cella di Landru o Weidmann».
+  # Henri Désiré Landru, francese: Lan-drù, tronco. Letto piano, «Landru o»
+  # sembrava una giuntura fra due atone (H18).
+  landru: {sillabe: [lan, dru], tonica: 1}
+

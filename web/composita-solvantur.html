@@ -1,0 +1,1999 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composita solvantur</title>
+<meta name="mn-pagina" content="2">
+<style>
+/* Tipografia ad alto contrasto filologico:
+   - versi poetici in bianco puro (#ffffff)
+   - apparato prosodico, simboli (˘ ´ ?) e commento in grigio chiaro (#9ea2ac)
+   - numeri di verso, righe non versali (peritesto/prosa) e cornici in grigio ardesia (#686c76)
+   - fondo antracite profondo (#111215) per evitare l'alazione ottica del nero assoluto */
+:root{--bg:#111215;--verso:#ffffff;--titolo:#ebe8e0;--fg:#9ea2ac;--dim:#686c76;--line:#272a32;--accent:#b88a1e;--accent-chiaro:#d8a735;--err:#e8806f}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;display:flex;justify-content:center;padding:18px}
+#finestra{display:flex;flex-direction:column;width:100%;max-width:102ch;min-width:0}
+#term{flex:1;overflow:auto;padding:4px 0 14px;white-space:normal;cursor:default;min-height:0}
+#txt{white-space:pre-wrap;word-break:break-word}
+.verso-testo{color:var(--verso)}
+.non-verso{color:var(--dim);font-style:italic}
+.num-verso{color:var(--dim)}
+.riga-intestazione{color:var(--titolo);font-weight:600}
+.riga-divisore{color:var(--line)}
+#titolo{font-weight:600;font-size:1.15rem;color:var(--verso);margin-bottom:14px;letter-spacing:.01em}
+#riga-input{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+#in{font:inherit;color:var(--verso);background:#181a20;border:1px solid var(--accent);border-radius:4px;outline:0;caret-color:var(--accent-chiaro);width:38ch;max-width:65vw;padding:3px 8px}
+#in:focus{border-color:var(--accent-chiaro)}
+#stato{color:var(--dim)}
+#dettaglio{color:var(--dim);font-size:13px;min-height:1.4em}
+#errore{color:var(--err);white-space:pre-wrap}
+#dettagli-box{color:var(--dim);font-size:12px;white-space:normal}#dettagli{white-space:pre-wrap}
+#accesso{white-space:normal;margin-top:10px}
+#accesso a,#piede a{color:var(--accent-chiaro)}
+#accesso input{font:inherit;background:transparent;color:var(--verso);border:0;border-bottom:1px solid var(--dim);outline:0;width:42ch;max-width:60vw}
+.hide{display:none!important}
+button{font:inherit;background:transparent;color:var(--fg);border:1px solid var(--accent);border-radius:4px;cursor:pointer;padding:2px 9px;transition:background .12s,border-color .12s,color .12s}
+button:hover,button:focus-visible{background:#b88a1e24;border-color:var(--accent-chiaro);color:var(--verso);outline:0}
+button:disabled{cursor:default;opacity:.5}
+button.primario{color:var(--verso);border-color:var(--accent-chiaro);background:#b88a1e18;font-weight:500}
+button.secondario{border-color:var(--line);color:var(--dim);font-size:12px}
+button.secondario:hover,button.secondario:focus-visible{border-color:var(--accent);color:var(--fg);background:transparent}
+#avvio>button,#accesso button{font-size:13px;margin:4px 10px 4px 0}
+#txt .tasto{display:inline-block;text-align:left;margin:2px 0;padding:1px 9px;white-space:pre-wrap;color:var(--fg)}
+#txt .tasto .verso-testo{color:var(--verso)}
+#piede{padding:10px 0 0;border-top:1px solid var(--line);color:var(--dim);font-size:13px;white-space:normal;display:flex;flex-direction:column;gap:6px}
+.riga-piede{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+#lbl-studio-rif{display:inline-flex;align-items:center;gap:6px;color:var(--fg);cursor:pointer;user-select:none}
+#lbl-studio-rif input{accent-color:var(--accent-chiaro);cursor:pointer}
+#nomefile{color:var(--titolo);font-weight:500}
+#nomecorpus_di_riferimento{color:var(--fg)}
+#avviso{color:var(--err);display:block}
+#versione{display:block;font-size:11.5px;color:var(--dim)}
+#studio{color:var(--fg)}
+#studio a{color:var(--accent-chiaro)}
+body.con-grafici{display:block;height:auto}
+body.con-grafici #finestra{height:58vh;margin:0 auto}
+#grafici{max-width:102ch;margin:16px auto 40px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg)}
+#grafici h2{font-size:1.1rem;font-weight:600;margin:0 0 8px;color:var(--verso)}
+#grafici .comandi{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border:1px solid var(--line);padding:10px 12px;margin-bottom:14px;font-size:14px}
+#grafici select,#grafici input[type=number]{font:inherit;font-size:14px;background:var(--bg);color:var(--verso);border:1px solid var(--accent);border-radius:4px;padding:2px 4px}
+#grafici input[type=number]{width:4.5em}
+#grafici details{margin:0 0 14px;font-size:14px}#grafici details a{color:var(--accent-chiaro);display:inline-block;margin:2px 14px 2px 0}
+.scheda{background:#fff;color:#1a1a1a;border-radius:4px;padding:12px 14px 14px;margin:0 0 18px;overflow:hidden}
+.scheda .opz{font-size:13px;margin-bottom:6px;color:#333}.scheda .opz select,.scheda .opz input{background:#fff;color:#1a1a1a;border:1px solid #bbb}
+.scheda svg{width:100%;height:auto;display:block}
+.scheda .confronto{font-size:13px;color:#222;margin:6px 0}
+.scheda .bottoni button{font-size:13px;background:#fff;color:#1a1a1a;border:1px solid #8a6508;padding:2px 10px;margin:4px 8px 0 0}
+.scheda .bottoni button:hover{background:#f6edd5}
+.scheda table{border-collapse:collapse;font-size:12px;margin-top:8px;display:block;overflow-x:auto;max-width:100%}
+.scheda th,.scheda td{border:1px solid #ccc;padding:2px 6px;text-align:left;white-space:nowrap}
+.scheda .avvisi{font-size:13px;color:#7a4b00}
+#scelta{margin-top:6px;white-space:normal}
+#scelta button{display:block;text-align:left;border-radius:4px;margin:10px 0;padding:10px 14px;max-width:72ch;width:100%;color:var(--verso)}
+#scelta button small{display:block;color:var(--fg);margin-top:3px}
+#scelta button.scelto{background:var(--accent);color:#000;border-color:var(--accent)}
+#scelta button.scelto small{color:#000}
+#distanza{white-space:pre-wrap;line-height:1.55}
+/* Componimenti e lettura ravvicinata dallo studio */
+#viste{display:flex;gap:6px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+#viste button{border-radius:4px 4px 0 0;border-bottom:0;padding:4px 14px;font-size:14px}
+#viste button[aria-selected=true]{background:var(--accent);color:#000;border-color:var(--accent)}
+#vista-componimenti .comandi input[type=search]{font:inherit;font-size:14px;background:var(--bg);color:var(--verso);border:1px solid var(--accent);border-radius:4px;padding:2px 6px;width:22em;max-width:100%}
+#albero{font-size:14px}
+#albero details{margin:0;border-left:1px solid var(--line);padding-left:12px}
+#albero>details{border-left:0;padding-left:0;margin-bottom:6px}
+#albero summary{cursor:pointer;padding:3px 0;list-style-position:outside;color:var(--titolo)}
+#albero summary:hover{color:var(--accent-chiaro)}
+#albero .liv1>summary{font-weight:600;font-size:15px}
+#albero .conta,#albero .meta{color:var(--dim);font-size:12.5px;margin-left:8px}
+#albero ol{list-style:none;margin:2px 0 6px;padding-left:12px}
+#albero li{padding:1px 0}
+#albero li button{border:0;padding:0 4px;text-align:left;color:var(--verso);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
+#albero li button:hover,#albero li button:focus-visible{color:#000;background:var(--accent-chiaro)}
+#albero li.ultima button{outline:1px dashed var(--accent-chiaro)}
+#albero .num{color:var(--dim);font-size:12px;display:inline-block;min-width:3.2em}
+#barra-lettura{display:flex;gap:12px;align-items:center;padding:0 0 8px;border-bottom:1px solid var(--line);margin-bottom:8px;white-space:normal}
+#barra-lettura button{font-size:14px;padding:2px 10px}
+#titolo-lettura{color:var(--titolo);font-size:13px}
+body.in-lettura #grafici{display:none}
+body.in-lettura #finestra{height:auto;min-height:85vh}
+.scheda [data-poesia]{cursor:pointer}
+.scheda [data-poesia]:hover{opacity:.65}
+.scheda .rimandi{font-size:12.5px;color:#555;margin:4px 0 0}
+@media (max-width:600px){body{font-size:13px}#grafici{margin:12px 0}}
+</style>
+</head>
+<body>
+<div id="finestra">
+  <div id="barra-lettura" class="hide"><button id="indietro" title="Torna da dove sei venuto, nella stessa posizione">← Torna all'elenco</button><span id="titolo-lettura"></span></div>
+  <div id="term"><div id="avvio">
+    <div id="scelta">
+      <div id="titolo">Composita solvantur</div>
+      <div>Come vuoi procedere?</div>
+      <button id="modo-vicino"><b>1  Lettura ravvicinata</b> (close reading)<small>un verso, un componimento o una raccolta: scansione, reticolo e riferimenti bibliografici puntuali</small></button>
+      <button id="modo-distanza"><b>2  Lettura a scala variabile</b> (scalable &amp; distant reading)<small>studio di un corpus .xlsx: grafici interattivi, tabelle CSV, test di permutazione e rimandi ai testi</small></button>
+    </div>
+    <div id="stato">Avvio…</div><div id="dettaglio"></div><div id="errore"></div>
+    <details id="dettagli-box" class="hide"><summary>dettagli tecnici</summary><div id="dettagli"></div></details>
+    <div id="accesso" class="hide">
+      <div>Per aprire il repository privato da remoto serve il codice di accesso (un token GitHub di sola lettura). Si chiede una volta sola, poi resta salvato in questo browser. Su <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub, Fine-grained tokens</a> crea un token con accesso in sola lettura (Contents: Read-only) al repository.</div>
+      <div>codice&gt; <input type="text" id="codice" autocomplete="off" spellcheck="false"><button id="b-codice">Entra</button></div>
+    </div>
+    <button id="riprova" class="hide">Riprova</button><button id="locale" class="hide">Apri con la pagina salvata sul computer</button></div>
+    <div id="distanza" class="hide">Lettura a scala variabile: studio di un corpus e rimando diretto ai singoli componimenti.
+
+1. Premi «Carica un corpus di studio…» qui sotto per scegliere il tuo foglio .xlsx o .csv (colonne: autore, raccolta, componimento, testo; facoltative: anno, sezione, redazione). Il file resta esclusivamente nella memoria del tuo browser.
+2. Una volta caricato il corpus, scegli lo sfondo statistico: spunta «Utilizza il corpus di studio anche come corpus di riferimento» oppure premi «Carica corpus di riferimento…» per usare un corpus esterno (.xlsx o .yaml).
+3. Premi «Studia il corpus» per generare le schede «Grafici» e «Componimenti» (un clic su qualsiasi poesia apre la lettura ravvicinata) e il pacchetto «Scarica tutto (.zip)».</div>
+    <div id="sessione" class="hide"><div id="txt"></div><div id="riga-input" class="hide"><input id="in" type="text" placeholder="Scrivi qui…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="invio" class="primario" title="Conferma il testo inserito">Conferma ↵</button><button id="annulla-input" class="secondario" title="Torna indietro">Annulla</button></div></div>
+  </div>
+  <div id="piede">
+    <div class="riga-piede">
+      <button id="carica" class="primario hide" title="Scegli un foglio .xlsx o .csv con le colonne autore, raccolta, componimento, testo">Carica un corpus di studio…</button><input type="file" id="file" accept=".xlsx,.csv" class="hide">
+      <span id="nomefile"></span>
+      <button id="studia" class="primario hide" title="Analizza tutti i componimenti del corpus e prepara tabelle e grafici">Studia il corpus</button>
+      <span id="studio"></span>
+      <button id="modello-studio" class="secondario hide" title="Scarica il modello Excel esemplificativo per preparare un corpus">Modello Excel (.xlsx)</button>
+      <button id="carica-json" class="secondario hide" title="Riapri i risultati salvati (.json) di uno studio precedente">Riapri studio (.json)…</button><input type="file" id="file-json" accept=".json" class="hide">
+      <button id="cambia" class="secondario hide" title="Torna alla schermata iniziale di scelta della modalità">Cambia modalità</button>
+    </div>
+    <div id="blocco-riferimento" class="riga-piede hide">
+      <label id="lbl-studio-rif"><input type="checkbox" id="usa-studio-come-riferimento"> Utilizza il corpus di studio anche come corpus di riferimento</label>
+      <button id="corpus_di_riferimento" title="Scegli un foglio .xlsx/.csv o un file .yaml di conteggi già calcolato">Carica corpus di riferimento…</button><input type="file" id="file-corpus_di_riferimento" accept=".xlsx,.csv,.jsonl,.yaml,.yml" class="hide">
+      <button id="modello-riferimento" class="secondario hide" title="Scarica il modello Excel per il corpus di riferimento">Modello riferimento (.xlsx)</button>
+      <span id="nomecorpus_di_riferimento"></span>
+    </div>
+    <div><span id="avviso"></span><span id="versione"></span></div>
+  </div>
+</div>
+<section id="grafici" class="hide">
+  <h2>Studio del corpus</h2>
+  <nav id="viste" role="tablist" aria-label="Viste dello studio">
+    <button role="tab" id="tab-grafici" aria-selected="true" aria-controls="vista-grafici">Grafici</button>
+    <button role="tab" id="tab-componimenti" aria-selected="false" aria-controls="vista-componimenti">Componimenti</button>
+  </nav>
+  <div id="vista-grafici" role="tabpanel" aria-labelledby="tab-grafici">
+  <div class="comandi">
+    <label>Raggruppa per <select id="g-per"></select></label>
+    <label id="g-amp-l" class="hide">ampiezza <input type="number" id="g-amp" value="10" min="1" max="100"> anni</label>
+    <label>Peso <select id="g-peso"><option value="versi">ogni verso conta uno</option><option value="componimenti">ogni componimento conta uno</option></select></label>
+    <label><input type="checkbox" id="g-sicuri"> solo versi sicuri</label>
+    <label id="lbl-g-riferimento">Corpus di riferimento <select id="g-riferimento"><option value="ridotto">senza gli autori del foglio</option><option value="completo">completo</option></select></label>
+  </div>
+  <p id="g-riferimento-frase"></p>
+  <p><button id="g-zip" title="Tabelle, risultati, e per ogni grafico immagine PNG e SVG e dati CSV, con le scelte di oggi">Scarica tutto (.zip)</button> <span id="g-zip-stato"></span></p>
+  <details id="g-file"><summary>Scarica le tabelle (CSV per Excel) e i risultati (.json)</summary><div></div></details>
+  <div id="schede"></div>
+  </div>
+  <div id="vista-componimenti" role="tabpanel" aria-labelledby="tab-componimenti" class="hide">
+    <p>Ogni componimento del corpus, per raccolta e sezione. Un clic sul titolo apre la sua lettura ravvicinata (scansione, ipotesi, bivi e riferimenti bibliografici); «← Torna all'elenco» riporta qui.</p>
+    <div class="comandi">
+      <button id="espandi-tutto">Espandi tutto</button><button id="comprimi-tutto">Comprimi tutto</button>
+      <label>Cerca <input type="search" id="cerca-componimento" placeholder="titolo, raccolta o sezione" autocomplete="off"></label>
+      <span id="conta-componimenti" class="conta"></span>
+    </div>
+    <div id="albero"></div>
+  </div>
+</section>
+
+<script type="text/x-python" id="glue">
+import builtins, contextlib, io, json, os, sys
+
+RADICE_APP = os.environ.get("COMPOSITA_APP_DIR", "/app")
+os.chdir(RADICE_APP)
+sys.path.insert(0, RADICE_APP)
+
+import yaml
+
+if getattr(yaml, "__with_libyaml__", False):
+    yaml.safe_load = lambda s: yaml.load(s, Loader=yaml.CSafeLoader)
+
+sys.path.insert(0, os.path.join(RADICE_APP, "scripts"))
+import demo_menu as dm
+from metrica.impronte_guida import menu_impronte
+from metrica.ipotesi import carica_frequenze
+from metrica.peritesto import carica_peritesto
+from metrica.corpus_di_riferimento import CalcoloCorpusDiRiferimento, leggi_corpus_di_riferimento, testo_yaml
+from metrica.corpus_di_riferimento import descrizione as descrizione_corpus_di_riferimento
+from metrica.regole import (
+    carica_desinenze_canepari,
+    carica_lessico_accenti,
+    carica_lessico_phonitalia,
+    carica_lessico_stimato,
+    carica_regole,
+)
+
+livelli = (
+    carica_regole(),
+    carica_lessico_accenti(),
+    carica_desinenze_canepari("regole/desinenze_canepari.yaml"),
+    carica_lessico_stimato("regole/lessico_accenti_stimato.yaml"),
+    carica_lessico_phonitalia("regole/lessico_phonitalia.yaml"),
+)
+peritesto = carica_peritesto("regole/peritesto_corpus.yaml")
+frequenze = None
+PROFILI = None
+RIFERIMENTO_INTERNO = False
+
+CORPUS_NUOVO = None
+NOME_CORPUS = ""
+
+
+def _file_del_corpus():
+    if CORPUS_NUOVO is None:
+        print("\nUsa il pulsante «Carica un corpus di studio…» qui sotto per scegliere il tuo foglio .xlsx o .csv.")
+        print("Il file resta esclusivamente nella memoria del tuo browser.")
+        return None
+    return NOME_CORPUS, CORPUS_NUOVO
+
+
+dm._file_del_corpus = _file_del_corpus
+
+
+def modello_xlsx_b64(quale):
+    import base64
+
+    percorso = os.path.join(
+        RADICE_APP,
+        "corpus",
+        "modello_corpus_di_studio.xlsx" if quale == "studio" else "modello_corpus_di_riferimento.xlsx",
+    )
+    if not os.path.exists(percorso):
+        return ""
+    with open(percorso, "rb") as f:
+        return base64.b64encode(f.read()).decode()
+
+
+STUDIO = None
+VERSIONE = ""
+
+
+def studio_prepara():
+    """Verifica il corpus e le eventuali corrispondenze d'autore con il corpus di riferimento esterno."""
+    from metrica.corpus_nuovo import leggi_file
+    from metrica.riferimento_senza_autore import autori_del_riferimento, corrispondenze
+
+    if CORPUS_NUOVO is None:
+        return json.dumps({"errore": "Carica prima un corpus di studio (.xlsx o .csv)."})
+    if frequenze is None:
+        return json.dumps({
+            "errore": (
+                "Scegli prima il corpus di riferimento: spunta «Utilizza il corpus di studio anche come "
+                "corpus di riferimento» oppure premi «Carica corpus di riferimento…»."
+            )
+        })
+    poesie, avvisi = leggi_file(NOME_CORPUS, CORPUS_NUOVO)
+    if not poesie:
+        return json.dumps({"errore": " ".join(avvisi) or "Nel foglio non ci sono componimenti leggibili."})
+    if RIFERIMENTO_INTERNO or PROFILI is None:
+        return json.dumps({"corrispondenze": [], "autori": [], "interno": bool(RIFERIMENTO_INTERNO)})
+    return json.dumps(
+        {
+            "corrispondenze": corrispondenze([p["poeta"] for p in poesie], PROFILI),
+            "autori": [a for a, _ in autori_del_riferimento(PROFILI)],
+            "interno": False,
+        }
+    )
+
+
+def studio_avvia(scelte_json="{}", completo=False):
+    global STUDIO
+    from metrica.corpus_nuovo import AVVISO_SENZA_ANNO, ha_anno, leggi_file
+    from metrica.riferimento_senza_autore import scegli_corpus_di_riferimento
+    from metrica.studio_corpus import StudioInCorso
+
+    if CORPUS_NUOVO is None:
+        return json.dumps({"errore": "Carica prima un corpus di studio (.xlsx o .csv)."})
+    if frequenze is None:
+        return json.dumps({
+            "errore": (
+                "Scegli prima il corpus di riferimento: spunta «Utilizza il corpus di studio anche come "
+                "corpus di riferimento» oppure premi «Carica corpus di riferimento…»."
+            )
+        })
+    poesie, avvisi = leggi_file(NOME_CORPUS, CORPUS_NUOVO)
+    if not poesie:
+        return json.dumps({"errore": " ".join(avvisi) or "Nel foglio non ci sono componimenti leggibili."})
+    if RIFERIMENTO_INTERNO or PROFILI is None:
+        usato, altro, esclusi, note_riferimento = frequenze, None, [], []
+    else:
+        scelte = json.loads(scelte_json)
+        ridotto, esclusi, note_riferimento = scegli_corpus_di_riferimento(
+            [p["poeta"] for p in poesie], frequenze, PROFILI, scelte
+        )
+        usato, altro = (frequenze, ridotto) if (completo and esclusi) else (ridotto, frequenze if esclusi else None)
+    STUDIO = StudioInCorso(poesie, livelli, peritesto, usato, CORPUS_NUOVO, VERSIONE, altro, None if RIFERIMENTO_INTERNO else PROFILI)
+    note = avvisi + STUDIO.avvisi + note_riferimento + ([] if ha_anno(poesie) else [AVVISO_SENZA_ANNO])
+    return json.dumps({"totale": STUDIO.totale, "avvisi": note, "esclusi": esclusi, "interno": bool(RIFERIMENTO_INTERNO)})
+
+
+def studio_passo():
+    titolo = STUDIO.prossimo_titolo()
+    STUDIO.passo()
+    return json.dumps({"fatte": STUDIO.fatte, "totale": STUDIO.totale, "titolo": titolo, "finito": STUDIO.finito})
+
+
+CONFRONTO = None
+RISULTATO = None
+GRAFICO_IN_CORSO = None
+
+
+def _opzioni_dei_grafici():
+    from metrica.grafici_corpus import GRAFICI, VALORI_DELL_ANDAMENTO, misure_per_la_mappa
+    from metrica.somme_corpus import raggruppamenti_utili
+
+    utili = raggruppamenti_utili(RISULTATO)
+    per = [p for p in ("raccolta", "componimento", "sezione", "autore", "anno", "intervallo di anni", "tutto il corpus")
+           if p in utili or p == "componimento" or (p == "intervallo di anni" and "anno" in utili)]
+    return json.dumps(
+        {
+            "per": per,
+            "grafici": GRAFICI,
+            "misure": misure_per_la_mappa(RISULTATO),
+            "valori": VALORI_DELL_ANDAMENTO,
+            "riferimento": RISULTATO["provenienza"].get("corpus di riferimento", ""),
+            "altro": RISULTATO["provenienza"].get("altro corpus di riferimento", ""),
+            "cambi": __import__("metrica.studio_corpus", fromlist=["x"]).frase_dei_cambi(RISULTATO) or "",
+            "avvisi": RISULTATO.get("avvisi", []),
+        }
+    )
+
+
+def grafici_dallo_studio():
+    global RISULTATO
+    RISULTATO = STUDIO.risultato()
+    return _opzioni_dei_grafici()
+
+
+def carica_risultati(b64):
+    """I risultati salvati (.json), dal terminale o dalla pagina: niente da rianalizzare."""
+    import base64
+
+    global RISULTATO, CONFRONTO
+    from metrica.studio_corpus import da_json
+
+    try:
+        RISULTATO = da_json(base64.b64decode(b64))
+    except (ValueError, UnicodeDecodeError) as errore:
+        return json.dumps({"errore": f"Non riesco a leggere il file: {errore}"})
+    CONFRONTO = None
+    return _opzioni_dei_grafici()
+
+
+def dati_grafico(opzioni_json):
+    from metrica.grafici_corpus import grafico
+
+    o = json.loads(opzioni_json)
+    return json.dumps(grafico(RISULTATO, o["quale"], o["per"], o["peso"], o["sicuri"], o["ampiezza"], o.get("misura", 11),
+                              o.get("valore") or "quota di endecasillabi a profilo anomalo", o.get("finestra", 5), o.get("asse", "quota")))
+
+
+def csv_grafico(opzioni_json):
+    import base64
+    from metrica.grafici_corpus import csv_del_grafico
+
+    return base64.b64encode(csv_del_grafico(json.loads(dati_grafico(opzioni_json)))).decode()
+
+
+def confronto_grafico_avvia(opzioni_json):
+    global GRAFICO_IN_CORSO
+    from metrica.confronto_corpus import RIMESCOLAMENTI_PAGINA
+    from metrica.grafici_corpus import confronto_del_grafico
+
+    o = json.loads(opzioni_json)
+    dati = json.loads(dati_grafico(opzioni_json))
+    GRAFICO_IN_CORSO = confronto_del_grafico(RISULTATO, dati, o["peso"], o["sicuri"], o["ampiezza"], RIMESCOLAMENTI_PAGINA)
+
+
+def confronto_grafico_passo():
+    for _ in range(3):
+        passo = next(GRAFICO_IN_CORSO)
+        if isinstance(passo, dict):
+            return json.dumps({"finito": True, "frasi": passo["frasi"]})
+    return json.dumps({"finito": False, "fatti": passo[0], "totale": passo[1]})
+
+
+def confronto_avvia():
+    """Il confronto fra le raccolte contro il caso e l'andamento nel tempo,
+    un passo alla volta (2.000 rimescolamenti nella pagina)."""
+    global CONFRONTO
+    from metrica.confronto_corpus import RIMESCOLAMENTI_PAGINA, andamento_a_passi, confronta_a_passi
+
+    studio = RISULTATO
+    CONFRONTO = {"passi": None, "confronto": [], "andamento": [], "rimescolamenti": RIMESCOLAMENTI_PAGINA}
+
+    def tutti():
+        if len(studio["macrotesti"]) > 1:
+            for passo in confronta_a_passi(studio, "raccolta", rimescolamenti=RIMESCOLAMENTI_PAGINA):
+                if isinstance(passo, list):
+                    CONFRONTO["confronto"] = passo
+                else:
+                    yield ("confronto fra le raccolte", *passo)
+        for passo in andamento_a_passi(studio, rimescolamenti=RIMESCOLAMENTI_PAGINA):
+            if isinstance(passo, list):
+                CONFRONTO["andamento"] = passo
+            else:
+                yield ("andamento nel tempo", *passo)
+
+    CONFRONTO["passi"] = tutti()
+
+
+def confronto_passo():
+    try:
+        for _ in range(5):
+            cosa, fatti, totale = next(CONFRONTO["passi"])
+        return json.dumps({"cosa": cosa, "fatti": fatti, "totale": totale, "finito": False})
+    except StopIteration:
+        return json.dumps({"finito": True})
+
+
+def studio_file(oggi, nome=""):
+    import base64
+    from metrica.somme_corpus import file_delle_somme
+    from metrica.studio_corpus import file_dello_studio
+
+    studio = RISULTATO
+    nome = nome or NOME_CORPUS or "corpus"
+    from metrica.studio_corpus import frase_dei_cambi
+
+    from metrica.confronto_corpus import COLONNE_ANDAMENTO, COLONNE_CONFRONTI
+    from metrica.studio_corpus import in_csv, nome_file
+
+    tutti = file_dello_studio(studio, nome, oggi) + file_delle_somme(studio, nome, oggi)
+    if CONFRONTO and CONFRONTO["confronto"]:
+        tutti.append((nome_file(nome, "confronto-per-raccolta", oggi), in_csv(CONFRONTO["confronto"], COLONNE_CONFRONTI)))
+    if CONFRONTO and CONFRONTO["andamento"]:
+        tutti.append((nome_file(nome, "andamento-nel-tempo", oggi), in_csv(CONFRONTO["andamento"], COLONNE_ANDAMENTO)))
+    return json.dumps(
+        {
+            "file": [[n, base64.b64encode(d).decode()] for n, d in tutti],
+            "versi": len(studio["versi"]),
+            "componimenti": len(studio["componimenti"]),
+            "riferimento": studio["provenienza"]["corpus di riferimento"] + (" " + frase_dei_cambi(studio) if frase_dei_cambi(studio) else ""),
+        }
+    )
+
+
+_POESIE_DEL_FOGLIO = {"chiave": None, "poesie": None}
+
+
+def elenco_componimenti():
+    if RISULTATO is None:
+        return json.dumps([])
+    versi_per = {}
+    for r in RISULTATO["versi"]:
+        chiave = (r.get("macrotesto") or r["raccolta"], int(r.get("posizione del componimento nella raccolta") or 0), r["componimento"])
+        versi_per[chiave] = versi_per.get(chiave, 0) + 1
+    uscita = []
+    for i, c in enumerate(RISULTATO["componimenti"], 1):
+        uscita.append(
+            {
+                "n": int(c.get("n") or i),
+                "autore": c.get("autore") or "",
+                "raccolta": c.get("macrotesto") or c.get("raccolta") or "",
+                "sezione": c.get("sezione") or "",
+                "componimento": c.get("componimento") or "",
+                "anno": c.get("anno"),
+                "versi": c.get("versi") or versi_per.get((c.get("macrotesto") or c["raccolta"], int(c.get("posizione del componimento nella raccolta") or 0), c["componimento"]), 0),
+                "ipotesi": c.get("ipotesi vincente") or c.get("ipotesi vincente del componimento") or "",
+                "base": c.get("misura di base"),
+            }
+        )
+    return json.dumps(uscita)
+
+
+def _poesie_del_foglio():
+    from metrica.corpus_nuovo import leggi_file, macrotesti
+
+    if CORPUS_NUOVO is None:
+        return None
+    chiave = (NOME_CORPUS, hash(CORPUS_NUOVO))
+    if _POESIE_DEL_FOGLIO["chiave"] != chiave:
+        poesie, _ = leggi_file(NOME_CORPUS, CORPUS_NUOVO)
+        gruppi, _ = macrotesti(poesie)
+        _POESIE_DEL_FOGLIO.update(chiave=chiave, poesie=[p for _, g in gruppi for p in g])
+    return _POESIE_DEL_FOGLIO["poesie"]
+
+
+def _poesia_numero(n):
+    c = RISULTATO["componimenti"][n - 1]
+    dal_foglio = _poesie_del_foglio()
+    if dal_foglio and len(dal_foglio) == len(RISULTATO["componimenti"]) and dal_foglio[n - 1]["titolo"] == c["componimento"]:
+        return dal_foglio[n - 1]
+    chiave = (c.get("macrotesto") or c["raccolta"], int(c.get("posizione del componimento nella raccolta") or 0), c["componimento"])
+    versi = [
+        {"n": int(r.get("verso") or k), "strofa": int(r.get("strofa") or 1), "testo": r["testo del verso"]}
+        for k, r in enumerate(
+            (r for r in RISULTATO["versi"]
+             if (r.get("macrotesto") or r["raccolta"], int(r.get("posizione del componimento nella raccolta") or 0), r["componimento"]) == chiave),
+            1,
+        )
+    ]
+    poesia = {
+        "id": f"studio-{n:04d}",
+        "poeta": c.get("autore") or "",
+        "raccolta": c.get("raccolta") or "",
+        "titolo": c["componimento"],
+        "n_versi": len(versi),
+        "n_strofe": max((v["strofa"] for v in versi), default=0),
+        "testo": "\n".join(v["testo"] for v in versi),
+        "versi": versi,
+    }
+    for k in ("anno", "sezione", "redazione"):
+        if c.get(k) not in (None, ""):
+            poesia[k] = c[k]
+    return poesia
+
+
+_RIFERIMENTO_DELLA_LETTURA = {"chiave": None, "frequenze": None}
+
+
+def _riferimento_della_lettura():
+    from metrica.riferimento_senza_autore import scegli_corpus_di_riferimento
+    from metrica.studio_corpus import frase_del_riferimento
+
+    frase = (RISULTATO.get("provenienza") or {}).get("corpus di riferimento", "")
+    if _RIFERIMENTO_DELLA_LETTURA["chiave"] == frase:
+        return _RIFERIMENTO_DELLA_LETTURA["frequenze"]
+    scelto = frequenze
+    if not RIFERIMENTO_INTERNO and PROFILI is not None and frequenze is not None:
+        autori = sorted({r["autore"] for r in RISULTATO["componimenti"]})
+        ridotto, esclusi, _ = scegli_corpus_di_riferimento(autori, frequenze, PROFILI, {})
+        if esclusi and frase == frase_del_riferimento(ridotto, PROFILI):
+            scelto = ridotto
+    _RIFERIMENTO_DELLA_LETTURA.update(chiave=frase, frequenze=scelto)
+    return scelto
+
+
+def sessione_poesia(n, risposte_json):
+    risposte = iter(json.loads(risposte_json))
+    buf = io.StringIO()
+
+    def finto_input(prompt=""):
+        print(prompt, end="")
+        try:
+            r = next(risposte)
+        except StopIteration:
+            raise Serve()
+        print(r)
+        return r
+
+    vecchio = builtins.input
+    builtins.input = finto_input
+    finito = False
+    try:
+        with contextlib.redirect_stdout(buf):
+            try:
+                poesia = _poesia_numero(int(n))
+                dm._mostra_poesia(poesia, livelli, peritesto, _riferimento_della_lettura())
+                finito = True
+                print("\n[fine della lettura — usa «← Torna all'elenco» in alto, o premi Invio per rileggere]")
+            except Serve:
+                pass
+    finally:
+        builtins.input = vecchio
+    return json.dumps({"testo": buf.getvalue(), "finito": finito})
+
+
+class Serve(BaseException):
+    """Il programma aspetta una risposta che l'utente non ha ancora dato."""
+
+
+_MEMORIE = []
+
+
+def _con_memoria(funzione):
+    memoria = {}
+    _MEMORIE.append(memoria)
+
+    def avvolta(*argomenti):
+        primo = argomenti[0]
+        if isinstance(primo, dict):
+            chiave = (primo.get("id"), hash(primo.get("testo")))
+        elif isinstance(primo, list):
+            chiave = tuple((p.get("id"), hash(p.get("testo"))) for p in primo)
+        else:
+            chiave = repr(primo)
+        if chiave not in memoria:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                funzione(*argomenti)
+            memoria[chiave] = buf.getvalue()
+        print(memoria[chiave], end="")
+
+    return avvolta
+
+
+dm.analizza_poesia = _con_memoria(dm.analizza_poesia)
+dm._stampa_scansione = _con_memoria(dm._stampa_scansione)
+dm._macrotesto = _con_memoria(dm._macrotesto)
+_trova = dm.trova_poesie
+_ricerche = {}
+
+
+def _trova_memo(percorso, **kw):
+    chiave = (percorso, tuple(sorted(kw.items())))
+    if chiave not in _ricerche:
+        _ricerche[chiave] = _trova(percorso, **kw)
+    return _ricerche[chiave]
+
+
+dm.trova_poesie = _trova_memo
+
+
+CALCOLO = None
+NOME_CORPUS_DI_RIFERIMENTO = ""
+_CALCOLO_INTERNO = False
+_CACHE_RIF_STUDIO = {}
+
+
+def _usa_corpus_di_riferimento(nuove, profili_nuovi=None, interno=False):
+    global frequenze, PROFILI, RIFERIMENTO_INTERNO
+    frequenze = nuove
+    PROFILI = profili_nuovi
+    RIFERIMENTO_INTERNO = bool(interno and nuove is not None)
+    _RIFERIMENTO_DELLA_LETTURA.update(chiave=None, frequenze=None)
+    for memoria in _MEMORIE:
+        memoria.clear()
+
+
+def disattiva_riferimento_studio():
+    if RIFERIMENTO_INTERNO:
+        _usa_corpus_di_riferimento(None, None, interno=False)
+
+
+def corpus_di_riferimento_da_yaml(nome, testo, profili_json="", interno=False):
+    """Attiva un file YAML di conteggi del corpus di riferimento."""
+    percorso = os.path.join(RADICE_APP, "corpus_di_riferimento_utente.yaml")
+    with open(percorso, "w", encoding="utf-8") as f:
+        f.write(testo)
+    try:
+        nuove = carica_frequenze(percorso)
+    except Exception as errore:
+        return f"Non è un file del corpus di riferimento leggibile ({errore})."
+    if not isinstance(nuove.dati, dict) or not nuove.dati.get("n_versi") or "versi" not in nuove.dati:
+        return "Non è un file del corpus di riferimento: manca l'elenco dei versi."
+    profili_nuovi = json.loads(profili_json) if profili_json else None
+    _usa_corpus_di_riferimento(nuove, profili_nuovi, interno=interno)
+    return ""
+
+
+def riferimento_da_studio_inizia():
+    """Prepara il calcolo del corpus di riferimento a partire dal corpus di studio già caricato."""
+    global CALCOLO, NOME_CORPUS_DI_RIFERIMENTO, _CALCOLO_INTERNO
+    from metrica.corpus_nuovo import leggi_file
+
+    if CORPUS_NUOVO is None:
+        return json.dumps({"errore": "Carica prima un corpus di studio."})
+    chiave = (NOME_CORPUS, hash(CORPUS_NUOVO))
+    if chiave in _CACHE_RIF_STUDIO:
+        testo_salvato, profili_salvati = _CACHE_RIF_STUDIO[chiave]
+        errore = corpus_di_riferimento_da_yaml(NOME_CORPUS, testo_salvato, profili_salvati, interno=True)
+        return json.dumps({"poesie": 0, "gia_pronto": True, "avvisi": [], "errore": errore})
+    poesie, avvisi = leggi_file(NOME_CORPUS, CORPUS_NUOVO)
+    CALCOLO = CalcoloCorpusDiRiferimento(poesie, livelli, peritesto, NOME_CORPUS) if poesie else None
+    NOME_CORPUS_DI_RIFERIMENTO = NOME_CORPUS
+    _CALCOLO_INTERNO = True
+    return json.dumps({"poesie": len(poesie), "gia_pronto": False, "avvisi": avvisi})
+
+
+def corpus_di_riferimento_inizia(nome, dati_b64):
+    """Prepara il calcolo di un corpus di riferimento esterno (.xlsx/.csv/.jsonl)."""
+    import base64
+
+    global CALCOLO, NOME_CORPUS_DI_RIFERIMENTO, _CALCOLO_INTERNO
+    poesie, avvisi = leggi_corpus_di_riferimento(nome, base64.b64decode(dati_b64))
+    CALCOLO = CalcoloCorpusDiRiferimento(poesie, livelli, peritesto, nome) if poesie else None
+    NOME_CORPUS_DI_RIFERIMENTO = nome
+    _CALCOLO_INTERNO = False
+    return json.dumps({"poesie": len(poesie), "avvisi": avvisi})
+
+
+def corpus_di_riferimento_passo(quante):
+    """Esegue un passo del calcolo del corpus di riferimento (interno o esterno)."""
+    fatto = CALCOLO.passo(quante)
+    risposta = {"fatte": CALCOLO.fatte, "totale": len(CALCOLO.poesie), "versi": CALCOLO.n, "finito": fatto}
+    if fatto:
+        risultato = CALCOLO.risultato()
+        if risultato["n_versi"]:
+            testo = testo_yaml(risultato)
+            profili_json = json.dumps(CALCOLO.profili_per_poesia(), ensure_ascii=False)
+            errore = corpus_di_riferimento_da_yaml(
+                NOME_CORPUS_DI_RIFERIMENTO, testo, profili_json, interno=_CALCOLO_INTERNO
+            )
+            if _CALCOLO_INTERNO and not errore and CORPUS_NUOVO is not None:
+                _CACHE_RIF_STUDIO[(NOME_CORPUS, hash(CORPUS_NUOVO))] = (testo, profili_json)
+            risposta.update(yaml=testo, profili=profili_json, errore=errore, interno=_CALCOLO_INTERNO)
+        else:
+            risposta.update(errore="Nessun verso valutabile per costruire il corpus di riferimento.")
+    return json.dumps(risposta)
+
+
+def corpus_di_riferimento_in_uso():
+    if frequenze is None:
+        return "nessuno"
+    if RIFERIMENTO_INTERNO:
+        n_v = frequenze.dati.get("n_versi", 0)
+        return f"stesso corpus di studio («{NOME_CORPUS}», {n_v} versi)"
+    return descrizione_corpus_di_riferimento(frequenze).removeprefix("corpus di riferimento: ")
+
+
+BANNER = (
+    "Composita solvantur — analisi metrica assistita e studio di corpus\n"
+    "Notazione: ˘ posizione debole, ´ posizione forte, ? accento non predeterminato\n"
+    "(monosillabi ad accento di frase opzionale come «è», «fu», «più», o forme assenti dai lessici)."
+)
+
+
+def _menu():
+    print(BANNER)
+    while True:
+        print("\n" + "─" * 64)
+        if CORPUS_NUOVO is not None:
+            print(f"Corpus di studio: «{NOME_CORPUS}»")
+            print(f"Corpus di riferimento: {corpus_di_riferimento_in_uso()}")
+        else:
+            print("Nessun corpus di studio caricato (premi «Carica un corpus di studio…» qui sotto per aprire un .xlsx).")
+        print("  1  sfoglia o analizza il corpus di studio (.xlsx)")
+        print("  2  scandisci un verso singolo scritto o incollato da te")
+        print("  3  consulta il repertorio di regole, desinenze e lessici")
+        print("  q  ricomincia")
+        scelta = dm._chiedi("> ").lower()
+        if scelta == "1":
+            dm._corpus_nuovo(livelli, peritesto, frequenze)
+        elif scelta == "2":
+            dm._scandisci_verso(livelli)
+        elif scelta == "3":
+            menu_impronte(dict(zip(dm.NOMI_LIVELLI, livelli)), dm._chiedi)
+        elif scelta in ("q", "esci"):
+            return
+
+
+def sessione(risposte_json):
+    risposte = iter(json.loads(risposte_json))
+    buf = io.StringIO()
+
+    def finto_input(prompt=""):
+        print(prompt, end="")
+        try:
+            r = next(risposte)
+        except StopIteration:
+            raise Serve()
+        print(r)
+        return r
+
+    vecchio = builtins.input
+    builtins.input = finto_input
+    finito = False
+    try:
+        with contextlib.redirect_stdout(buf):
+            try:
+                _menu()
+                finito = True
+                print("\n[sessione chiusa — premi Invio per ricominciare]")
+            except Serve:
+                pass
+    finally:
+        builtins.input = vecchio
+    return json.dumps({"testo": buf.getvalue(), "finito": finito})
+</script>
+
+<script>
+(() => {
+// ---- Configurazione -------------------------------------------------------
+// Il programma si scarica dal repo a ogni apertura, dal ramo RAMO_PREDEFINITO:
+// ogni modifica unita in quel ramo si vede alla prossima apertura della pagina.
+// La pagina fissa la versione all'ultimo commit del ramo e scarica tutti i
+// file da quel commit, così codice, regole e pagina sono sempre coerenti.
+// Anche la pagina stessa si aggiorna da sola: se il ramo contiene una pagina
+// web/composita-solvantur.html con <meta name="mn-pagina">, si usa quella al
+// posto di questo file. Solo per le prove:
+//   ?ramo=nome-del-ramo   apre un altro ramo
+//   ?pagina=locale        usa questo file anche se il ramo ne ha uno più nuovo
+//   ?base=http://localhost:8000/   legge i file da un server locale
+const REPO = "swagtoast/composita-solvantur";
+const RAMO_PREDEFINITO = "master";
+const PARAMETRI = new URLSearchParams(location.search);
+const AVVIO = window.MN_AVVIO || null;
+const BRANCH = (AVVIO && AVVIO.ramo) || PARAMETRI.get("ramo") || RAMO_PREDEFINITO;
+const TOKEN = "";
+let token = (AVVIO && AVVIO.token) || TOKEN;
+try { token = token || localStorage.getItem("cs_token") || localStorage.getItem("mn_token") || ""; } catch (e) {}
+const PYODIDE = PARAMETRI.get("pyodide") || "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+const BASE = PARAMETRI.get("base");
+const SERVE = (p) => /^metrica\/.+\.py$/.test(p) ||
+  (/^regole\/[^/]+\.ya?ml$/.test(p) && !/^regole\/(frequenze_ipotesi|esclusioni_corpus)/.test(p)) ||
+  /^scripts\/[^/]+\.py$/.test(p) || /^corpus\/modello_.+\.xlsx$/.test(p);
+// ---------------------------------------------------------------------------
+
+const $ = (id) => document.getElementById(id);
+const stato = (t) => { $("stato").textContent = t; };
+const pausa = (ms = 30) => new Promise((ok) => setTimeout(ok, ms));
+
+// La scelta iniziale: lettura ravvicinata («vicino») o a distanza
+// («distanza»). Il programma intanto si scarica; si apre quando è pronto.
+let sceltaFatta;
+const MODO = new Promise((ok) => { sceltaFatta = ok; });
+for (const [id, modo] of [["modo-vicino", "vicino"], ["modo-distanza", "distanza"]]) {
+  $(id).onclick = () => {
+    $("modo-vicino").disabled = $("modo-distanza").disabled = true;
+    $(id).classList.add("scelto");
+    sceltaFatta(modo);
+  };
+}
+
+// Elenco di riserva, solo per le prove con ?base= (un server locale non ha l'elenco dei file).
+const FILE_RISERVA = [
+  "metrica/__init__.py","metrica/__main__.py","metrica/accento.py","metrica/accento_frase.py","metrica/cli.py","metrica/confronto_corpus.py","metrica/grafici_corpus.py",
+  "metrica/copertura.py","metrica/corpus_nuovo.py","metrica/desinenze.py","metrica/giunture.py","metrica/impronte_guida.py","metrica/ipotesi.py",
+  "metrica/lettura.py","metrica/memorie.py","metrica/peritesto.py","metrica/piedi.py","metrica/profilo.py",
+  "metrica/regole.py","metrica/reticolo.py","metrica/corpus_di_riferimento.py","metrica/riferimento_senza_autore.py","metrica/scansione.py","metrica/scansione_sillabica.py","metrica/somme_corpus.py","metrica/studio_corpus.py",
+  "metrica/sillabazione.py","metrica/versi_doppi.py",
+  "regole/scansione.yaml","regole/lessico_accenti.yaml","regole/desinenze_canepari.yaml",
+  "regole/lessico_accenti_stimato.yaml","regole/lessico_phonitalia.yaml","regole/peritesto_corpus.yaml",
+  "corpus/modello_corpus_di_studio.xlsx","corpus/modello_corpus_di_riferimento.xlsx","scripts/demo_menu.py",
+];
+
+// ---- Scaricamento da GitHub, con errori spiegati --------------------------
+// Ogni errore ha un messaggio in parole semplici; «accesso» chiede il codice.
+function Errore(messaggio, extra = {}) { const e = new Error(messaggio); Object.assign(e, extra); return e; }
+
+async function chiedi(url, { raw = false, tentativi = 3, attesa = 90000 } = {}) {
+  const h = {};
+  if (token && !BASE && url.startsWith("https://api.github.com/")) h.Authorization = "Bearer " + token;
+  if (raw) h.Accept = "application/vnd.github.raw+json";
+  for (let i = 1; ; i++) {
+    const ferma = new AbortController(), t = setTimeout(() => ferma.abort(), attesa);
+    try {
+      const r = await fetch(url, { headers: h, cache: "no-store", signal: ferma.signal });
+      clearTimeout(t);
+      if (r.ok || i >= tentativi || (r.status < 500 && r.status !== 429)) return r;
+    } catch (e) {
+      clearTimeout(t);
+      if (i >= tentativi) throw Errore("Non riesco a raggiungere GitHub: controlla la connessione a Internet e premi «Riprova».");
+    }
+    await pausa(1000 * i * i);
+  }
+}
+
+async function erroreDi(r, cosa) {
+  const resto = r.headers.get("x-ratelimit-remaining"), reset = r.headers.get("x-ratelimit-reset");
+  if ((r.status === 403 || r.status === 429) && resto === "0") {
+    const ora = reset ? new Date(1000 * reset).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "un'ora";
+    return Errore(`GitHub ha bloccato per un po' gli scaricamenti (troppe aperture in poco tempo). Riprova dopo le ${ora}.`);
+  }
+  if (r.status === 401) return Errore("Il codice di accesso non è valido o è scaduto. Incolla qui sotto un codice nuovo.", { accesso: true });
+  if (r.status === 404 || r.status === 403) {
+    // Il repo si vede? Se no, manca l'accesso; se sì, manca il ramo o il file.
+    const repo = await chiedi(`https://api.github.com/repos/${REPO}`, { tentativi: 1 }).catch(() => null);
+    if (repo && !repo.ok) return token
+      ? Errore("Il codice di accesso non apre il repo del programma (forse è scaduto o è per un altro repo). Incolla qui sotto un codice nuovo.", { accesso: true })
+      : Errore("Per aprire il programma serve il codice di accesso.", { accesso: true });
+    if (cosa === "ramo") return Errore(`Nel repo non c'è il ramo «${BRANCH}». Controlla il nome del ramo.`);
+  }
+  return Errore(`GitHub ha risposto con un errore (${r.status}) mentre scaricavo ${cosa}. Premi «Riprova»; se si ripete, il problema è su GitHub.`);
+}
+
+// L'ultimo commit del ramo: la versione da scaricare.
+async function versioneDelRamo() {
+  if (AVVIO && AVVIO.commit) return AVVIO.commit;
+  const r = await chiedi(`https://api.github.com/repos/${REPO}/commits/${encodeURIComponent(BRANCH)}`);
+  if (!r.ok) throw await erroreDi(r, "ramo");
+  const j = await r.json();
+  return { sha: j.sha, data: (j.commit && j.commit.committer && j.commit.committer.date || "").slice(0, 10) };
+}
+
+// L'elenco dei file del commit, ciascuno con la sua impronta (sha del blob).
+async function elencoFile(sha) {
+  if (BASE) return FILE_RISERVA.map((path) => ({ path, sha: null }));
+  const r = await chiedi(`https://api.github.com/repos/${REPO}/git/trees/${sha}?recursive=1`);
+  if (!r.ok) throw await erroreDi(r, "l'elenco dei file");
+  const j = await r.json();
+  return j.tree.filter((e) => e.type === "blob").map((e) => ({ path: e.path, sha: e.sha }));
+}
+
+// Una memoria nel browser (IndexedDB): un file già scaricato con la stessa
+// impronta non si riscarica. Se il browser non la permette, si fa senza.
+const memoria = (() => {
+  let db = null;
+  const apri = () => db || (db = new Promise((ok, ko) => {
+    const q = indexedDB.open("composita-solvantur", 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("file");
+    q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error);
+  }));
+  const fai = async (modo, f) => { try { const d = await apri(); return await new Promise((ok) => { const t = d.transaction("file", modo); const q = f(t.objectStore("file")); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => ok(undefined); }); } catch (e) { return undefined; } };
+  return {
+    leggi: (k) => fai("readonly", (s) => s.get(k)),
+    scrivi: (k, v) => fai("readwrite", (s) => s.put(v, k)),
+    tieni: (chiavi) => fai("readwrite", (s) => { const q = s.getAllKeys(); q.onsuccess = () => q.result.filter((k) => !chiavi.has(k)).forEach((k) => s.delete(k)); return null; }),
+  };
+})();
+
+async function scarica(f, commit) {
+  if (f.sha) { const c = await memoria.leggi(f.sha); if (typeof c === "string") return c; }
+  let r;
+  if (BASE) r = await chiedi(BASE + f.path);
+  else if (token) r = await chiedi(`https://api.github.com/repos/${REPO}/git/blobs/${f.sha}`, { raw: true });
+  else r = await chiedi(`https://raw.githubusercontent.com/${REPO}/${commit}/${f.path}`);
+  if (!r.ok) {
+    if (f.path.startsWith("corpus/")) return null;
+    throw await erroreDi(r, f.path);
+  }
+  const testo = await r.text();
+  if (f.sha) await memoria.scrivi(f.sha, testo);
+  return testo;
+}
+
+// Scarica i file, al massimo sei per volta.
+async function scaricaTutti(file, commit, avanzamento) {
+  const testi = {}; let prossimo = 0, fatti = 0;
+  const lavora = async () => { while (prossimo < file.length) { const f = file[prossimo++]; testi[f.path] = await scarica(f, commit); avanzamento(++fatti); } };
+  await Promise.all(Array.from({ length: Math.min(6, file.length) }, lavora));
+  return testi;
+}
+
+// La pagina del ramo: se è una pagina che sa farsi caricare così (ha
+// <meta name="mn-pagina">), si usa quella al posto di questo file, perché
+// è sempre allineata con il programma dello stesso commit.
+async function paginaDelRamo(file, commit) {
+  if (AVVIO || BASE || PARAMETRI.get("pagina") === "locale") return false;
+  const f = file.find((e) => e.path === "web/composita-solvantur.html");
+  if (!f) return false;
+  let testo;
+  try { testo = await scarica(f, commit.sha); } catch (e) { return false; }
+  if (!/<meta name="mn-pagina"/.test(testo)) return false;
+  const avvio = JSON.stringify({ ramo: BRANCH, token, commit, file }).replace(/</g, "\\u003c");
+  testo = testo.replace(/<head>/i, () => `<head><script>window.MN_AVVIO = ${avvio};<\/script>`);
+  document.open(); document.write(testo); document.close();
+  return true;
+}
+
+function dirDi(p) { return p.slice(0, p.lastIndexOf("/")); }
+
+async function caricaPyodide() {
+  if (typeof loadPyodide === "undefined") {
+    const script = document.createElement("script");
+    script.src = PYODIDE + "pyodide.js";
+    await new Promise((ok, ko) => { script.onload = ok; script.onerror = () => ko(Errore("Non riesco a scaricare il motore di calcolo: controlla la connessione a Internet e premi «Riprova».")); document.head.appendChild(script); });
+  }
+  const py = await loadPyodide({ indexURL: PYODIDE });
+  await py.loadPackage("pyyaml");
+  return py;
+}
+
+async function scaricaBinario(f, commit) {
+  let r;
+  if (BASE) r = await chiedi(BASE + f.path);
+  else if (token) r = await chiedi(`https://api.github.com/repos/${REPO}/git/blobs/${f.sha}`, { raw: true });
+  else r = await chiedi(`https://raw.githubusercontent.com/${REPO}/${commit}/${f.path}`);
+  if (!r.ok) return null;
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+let avviato = false;
+async function avvia() {
+  const nodoPacchetto = document.getElementById("pacchetto-locale");
+  const usaPacchetto = Boolean(nodoPacchetto && nodoPacchetto.textContent.trim() && !PARAMETRI.get("ramo") && !BASE);
+  let py, versione = "locale", ramoVersione = BRANCH, CON_STUDIO = true;
+
+  if (usaPacchetto) {
+    stato("Avvio del motore di calcolo (solo la prima apertura richiede qualche secondo)…");
+    py = await caricaPyodide();
+    stato("Scompatto regole e lessici incorporati…");
+    py.globals.set("_PACCHETTO_GZIP_B64", nodoPacchetto.textContent.trim());
+    const metaJson = py.runPython(`
+import base64, gzip, json, os
+_pacchetto = json.loads(gzip.decompress(base64.b64decode(_PACCHETTO_GZIP_B64)).decode("utf-8"))
+del _PACCHETTO_GZIP_B64
+os.makedirs("/app", exist_ok=True)
+for _p, _contenuto in _pacchetto.get("testi", {}).items():
+    os.makedirs("/app/" + os.path.dirname(_p), exist_ok=True)
+    with open("/app/" + _p, "w", encoding="utf-8") as _f:
+        _f.write(_contenuto)
+for _p, _b64 in _pacchetto.get("binari", {}).items():
+    os.makedirs("/app/" + os.path.dirname(_p), exist_ok=True)
+    with open("/app/" + _p, "wb") as _f:
+        _f.write(base64.b64decode(_b64))
+_meta = {"versione": _pacchetto.get("versione", "1.0.0"), "ramo": _pacchetto.get("ramo", "master"), "con_studio": "metrica/grafici_corpus.py" in _pacchetto.get("testi", {})}
+del _pacchetto
+json.dumps(_meta)
+`);
+    const meta = JSON.parse(metaJson);
+    versione = meta.versione;
+    ramoVersione = meta.ramo;
+    CON_STUDIO = meta.con_studio;
+    $("versione").textContent = `Composita solvantur — versione ${versione} (applicazione autonoma)`;
+  } else {
+    stato("Cerco l'ultima versione del programma…");
+    const commit = BASE ? { sha: "locale", data: "" } : await versioneDelRamo();
+    const tutti = (AVVIO && AVVIO.file) || await elencoFile(commit.sha);
+    if (await paginaDelRamo(tutti, commit)) return;
+    const file = BASE ? tutti : tutti.filter((f) => SERVE(f.path));
+    if (!file.some((f) => f.path === "scripts/demo_menu.py")) throw Errore(`Nella versione ${commit.sha.slice(0, 7)} del ramo «${BRANCH}» manca il menù del programma (scripts/demo_menu.py).`);
+    versione = BASE ? "locale" : `${commit.sha.slice(0, 7)}${commit.data ? " del " + commit.data.split("-").reverse().join("/") : ""}`;
+    $("versione").textContent = `Composita solvantur: ramo ${BRANCH}, versione ${versione}`;
+    const fileTesto = file.filter((f) => !f.path.endsWith(".xlsx"));
+    const fileBinari = file.filter((f) => f.path.endsWith(".xlsx"));
+
+    stato("Scarico il motore di calcolo (solo la prima volta è lento)…");
+    let testi, binari;
+    [py, testi, binari] = await Promise.all([
+      caricaPyodide(),
+      scaricaTutti(fileTesto, commit.sha, (n) => { if (n < fileTesto.length) $("dettaglio").textContent = `file del programma: ${n} di ${fileTesto.length}`; else $("dettaglio").textContent = ""; }),
+      Promise.all(fileBinari.map(async (f) => [f.path, await scaricaBinario(f, commit.sha)])),
+    ]);
+    if (!BASE) memoria.tieni(new Set(fileTesto.map((f) => f.sha)));
+    py.FS.mkdirTree("/app");
+    for (const [p, testo] of Object.entries(testi)) {
+      if (testo === null) continue;
+      py.FS.mkdirTree("/app/" + dirDi(p));
+      py.FS.writeFile("/app/" + p, testo);
+    }
+    for (const [p, bytes] of binari) {
+      if (!bytes) continue;
+      py.FS.mkdirTree("/app/" + dirDi(p));
+      py.FS.writeFile("/app/" + p, bytes);
+    }
+    CON_STUDIO = fileTesto.some((f) => f.path === "metrica/grafici_corpus.py");
+  }
+
+  stato("Carico regole e lessici: qualche secondo di attesa…");
+  await pausa(60);
+  try {
+    py.runPython($("glue").textContent);
+  } catch (e) {
+    throw Errore(`La versione ${versione} del programma non si avvia.`, { dettagli: String(e && e.message || e) });
+  }
+  py.globals.set("VERSIONE", versione + " (" + ramoVersione + ")");
+  const sessione = py.globals.get("sessione");
+  for (const [idBottone, quale, nomeModello] of [
+    ["modello-studio", "studio", "modello_corpus_di_studio.xlsx"],
+    ["modello-riferimento", "riferimento", "modello_corpus_di_riferimento.xlsx"],
+  ]) {
+    const b64 = py.globals.get("modello_xlsx_b64")(quale);
+    if (b64) {
+      $(idBottone).classList.remove("hide");
+      $(idBottone).onclick = () => salvaFile(nomeModello, new Blob([daB64(b64)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    }
+  }
+  avviato = true;
+  stato("Pronto. Scegli con un clic come procedere.");
+  const modo = await MODO;
+  $("cambia").classList.remove("hide");
+  $("cambia").onclick = () => location.reload();
+
+  let risposte = [], storia = [], pos = 0, finito = false, sessioneAttiva = sessione, ritorno = null;
+  const term = $("term"), campo = $("in"), rigaInput = $("riga-input");
+  const OPZIONE = /^(\s*)(?:(\d{1,3})(?:\.\s+|\s{2,})|([a-z])\s{2,})(\S.*)$/;
+  const RIGA_POESIA = /^(\s*\d+\s{2,})(\S.*)$/;
+  const RIGA_NON_VERSO = /^\s+(peritesto|prosa|verso vuoto), fuori dalla scansione/;
+  const RIGA_VERSO_ISOLATO = /^(verso:\s+)(.+)$/;
+  const pulisciRiga = (r) => r
+    .replace(/\bsineresi_dieresi\b/g, "nesso vocalico")
+    .replace(/\bsinalefe_dialefe\b/g, "giuntura vocalica")
+    .replace(/\bpeonio_(I|II|III|IV)\b/g, "peonio $1")
+    .replace(/^={20,}$/, "─".repeat(64));
+
+  const spanConClasse = (cls, txt) => {
+    const s = document.createElement("span");
+    s.className = cls;
+    s.textContent = txt;
+    return s;
+  };
+
+  const aggiungiRiga = (box, righe, idx, conACapo = true) => {
+    const riga = pulisciRiga(righe[idx]);
+    const fine = conACapo ? "\n" : "";
+    if (/^─{20,}$/.test(riga)) {
+      box.appendChild(spanConClasse("riga-divisore", riga + fine));
+      return;
+    }
+    const mIsolato = RIGA_VERSO_ISOLATO.exec(riga);
+    if (mIsolato) {
+      box.appendChild(document.createTextNode(mIsolato[1]));
+      box.appendChild(spanConClasse("verso-testo", mIsolato[2]));
+      if (fine) box.appendChild(document.createTextNode(fine));
+      return;
+    }
+    const mPoesia = RIGA_POESIA.exec(riga);
+    if (mPoesia) {
+      const prossima = righe[idx + 1] || "";
+      box.appendChild(spanConClasse("num-verso", mPoesia[1]));
+      box.appendChild(spanConClasse(RIGA_NON_VERSO.test(prossima) ? "non-verso" : "verso-testo", mPoesia[2]));
+      if (fine) box.appendChild(document.createTextNode(fine));
+      return;
+    }
+    if (riga.includes(" — ") && /^\s*\(.+\)\s*$/.test(righe[idx + 1] || "")) {
+      box.appendChild(spanConClasse("riga-intestazione", riga + fine));
+      return;
+    }
+    box.appendChild(document.createTextNode(riga + fine));
+  };
+
+  const mostra = (testo, attende) => {
+    const righe = testo.split("\n"), box = $("txt");
+    let i = righe.length - 2;
+    const tasti = new Set();
+    if (attende) while (i >= 0 && OPZIONE.test(righe[i])) tasti.add(i--);
+    box.textContent = "";
+
+    const ultimaRiga = righe[righe.length - 1] || "";
+    if (!tasti.size) {
+      for (let idx = 0; idx < righe.length - 1; idx++) aggiungiRiga(box, righe, idx, true);
+      if (ultimaRiga) aggiungiRiga(box, righe, righe.length - 1, false);
+      if (attende) {
+        rigaInput.classList.remove("hide");
+      } else {
+        rigaInput.classList.add("hide");
+      }
+      return;
+    }
+
+    const primo = Math.min(...tasti);
+    for (let idx = 0; idx < primo; idx++) aggiungiRiga(box, righe, idx, true);
+    const elencoVersi = (righe[primo - 1] || "").startsWith("Seleziona un verso");
+    const haTroncamento = righe.slice(Math.max(0, primo - 4), primo).some((x) => x.includes("… (altri "));
+
+    for (const k of [...tasti].sort((a, b) => a - b)) {
+      const rigaPulita = pulisciRiga(righe[k]);
+      const m = OPZIONE.exec(rigaPulita);
+      box.appendChild(document.createTextNode(m[1]));
+      const b = document.createElement("button");
+      b.className = "tasto";
+      const etichetta = rigaPulita.slice(m[1].length);
+      if (elencoVersi && m[2]) {
+        const mNum = /^(\d{1,3}\.\s+)(.*)$/.exec(etichetta);
+        if (mNum) {
+          b.appendChild(spanConClasse("num-verso", mNum[1]));
+          b.appendChild(spanConClasse("verso-testo", mNum[2]));
+        } else {
+          b.textContent = etichetta;
+        }
+      } else {
+        b.textContent = etichetta;
+      }
+      const valore = m[2] || m[3];
+      b.onclick = (e) => { e.stopPropagation(); invia(valore); };
+      box.appendChild(b);
+      box.appendChild(document.createTextNode("\n"));
+    }
+
+    const serveTestoLibero = attende && (ultimaRiga.trim() !== ">" || haTroncamento);
+    if (serveTestoLibero) {
+      if (ultimaRiga.trim() !== ">") aggiungiRiga(box, righe, righe.length - 1, false);
+      rigaInput.classList.remove("hide");
+    } else {
+      rigaInput.classList.add("hide");
+    }
+  };
+
+  const disegna = () => {
+    let r;
+    try {
+      r = JSON.parse(sessioneAttiva(JSON.stringify(risposte)));
+    } catch (e) {
+      const msg = String(e && e.message || e).trim().split("\n");
+      r = { testo: "Il programma si è fermato per un errore:\n  " + msg[msg.length - 1] +
+        "\n\nPremi Invio per ricominciare dal menù.\n", finito: true };
+    }
+    mostra(r.testo, !r.finito);
+    campo.disabled = false;
+    campo.value = "";
+    if (!rigaInput.classList.contains("hide")) campo.focus({ preventScroll: true });
+    term.scrollTop = term.scrollHeight;
+    return r;
+  };
+
+  let bloccato = false;
+  const invia = (v) => {
+    if (bloccato) return;
+    if (finito) { risposte = []; finito = false; $("txt").textContent = "Un attimo…"; setTimeout(() => { finito = disegna().finito; }, 20); return; }
+    if (v.trim()) storia.push(v);
+    pos = storia.length;
+    risposte.push(v);
+    bloccato = true; campo.disabled = true; rigaInput.classList.add("hide");
+    $("txt").appendChild(document.createTextNode("\n(elaborazione in corso…)\n"));
+    term.scrollTop = term.scrollHeight;
+    setTimeout(() => { bloccato = false; finito = disegna().finito; }, 20);
+  };
+  $("invio").onclick = (e) => { e.stopPropagation(); invia(campo.value); };
+  $("annulla-input").onclick = (e) => { e.stopPropagation(); invia(""); };
+
+  apriPoesia = (n, da) => {
+    const voce = (ELENCO || []).find((c) => c.n === n);
+    ritorno = { da, y: window.scrollY };
+    $("indietro").textContent = da === "grafici" ? "← Torna ai grafici" : "← Torna all'elenco";
+    $("titolo-lettura").textContent = voce ? `${voce.raccolta}${voce.sezione ? " › " + voce.sezione : ""} › ${voce.componimento}` : "";
+    sessioneAttiva = (r) => py.globals.get("sessione_poesia")(n, r);
+    risposte = []; storia = []; pos = 0; finito = false;
+    document.body.classList.add("in-lettura");
+    $("distanza").classList.add("hide"); $("barra-lettura").classList.remove("hide"); $("sessione").classList.remove("hide");
+    $("txt").textContent = "Leggo il componimento…"; rigaInput.classList.add("hide");
+    window.scrollTo(0, 0);
+    setTimeout(() => { finito = disegna().finito; }, 20);
+  };
+  $("indietro").onclick = () => {
+    sessioneAttiva = sessione; risposte = []; finito = false;
+    document.body.classList.remove("in-lettura");
+    $("barra-lettura").classList.add("hide"); $("sessione").classList.add("hide"); $("distanza").classList.remove("hide");
+    if (ritorno) { mostraVista(ritorno.da === "grafici" ? "grafici" : "componimenti"); const y = ritorno.y; requestAnimationFrame(() => window.scrollTo(0, y)); }
+  };
+  $("avvio").classList.add("hide");
+  if (modo === "vicino") {
+    $("sessione").classList.remove("hide");
+    finito = disegna().finito;
+  } else {
+    $("distanza").classList.remove("hide");
+    if (!CON_STUDIO) $("distanza").textContent = "Questa versione del programma (ramo " + BRANCH + ") non ha ancora lo studio del corpus.";
+  }
+  campo.onkeydown = (e) => {
+    if (e.key === "Enter") invia(campo.value);
+    else if (e.key === "Escape") invia("");
+    else if (e.key === "ArrowUp" && pos > 0) { campo.value = storia[--pos]; e.preventDefault(); }
+    else if (e.key === "ArrowDown") { pos = Math.min(pos + 1, storia.length); campo.value = storia[pos] || ""; e.preventDefault(); }
+  };
+  const rinfrescaVistaVicino = (risposteIniziali = null) => {
+    if (modo !== "vicino") return;
+    if (risposteIniziali !== null) risposte = [...risposteIniziali];
+    finito = false;
+    setTimeout(() => { finito = disegna().finito; }, 20);
+  };
+
+  // ---- Caricamento del corpus di studio e opzioni per il corpus di riferimento ----
+  const sceltaDelFoglio = $("file");
+  const spuntaStudioRif = $("usa-studio-come-riferimento");
+  const fileCorpusDiRiferimento = $("file-corpus_di_riferimento");
+
+  const mostraCorpusDiRiferimento = (extra = "") => {
+    const testo = py.runPython("corpus_di_riferimento_in_uso()");
+    $("nomecorpus_di_riferimento").textContent = testo === "nessuno" ? (extra || "") : ("Attivo: " + testo + (extra || ""));
+  };
+  const scaricaYaml = (nome, testo) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([testo], { type: "text/yaml" }));
+    a.download = nome.replace(/\.[^.]+$/, "") + "_corpus_di_riferimento.yaml";
+    a.textContent = "scarica conteggi (.yaml)";
+    return a;
+  };
+
+  const calcolaRiferimentoDaStudio = () => {
+    const inizio = JSON.parse(py.globals.get("riferimento_da_studio_inizia")());
+    if (inizio.errore) {
+      spuntaStudioRif.checked = false;
+      $("nomecorpus_di_riferimento").textContent = inizio.errore;
+      return;
+    }
+    if (inizio.gia_pronto) {
+      mostraCorpusDiRiferimento();
+      $("studio").textContent = "";
+      rinfrescaVistaVicino();
+      return;
+    }
+    const avvisi = inizio.avvisi && inizio.avvisi.length ? " — " + inizio.avvisi.join(" ") : "";
+    if (!inizio.poesie) {
+      spuntaStudioRif.checked = false;
+      $("nomecorpus_di_riferimento").textContent = "Nessun verso valutabile nel foglio" + avvisi;
+      return;
+    }
+    spuntaStudioRif.disabled = true; $("corpus_di_riferimento").disabled = true; $("studia").disabled = true;
+    const passo = py.globals.get("corpus_di_riferimento_passo");
+    const giro = () => {
+      const r = JSON.parse(passo(4));
+      $("nomecorpus_di_riferimento").textContent = `calcolo lo sfondo sul corpus di studio: ${r.fatte}/${r.totale} componimenti (${r.versi} versi)…` + avvisi;
+      if (!r.finito) { setTimeout(giro, 0); return; }
+      spuntaStudioRif.disabled = false; $("corpus_di_riferimento").disabled = false; $("studia").disabled = false;
+      if (r.errore || !r.yaml) {
+        spuntaStudioRif.checked = false;
+        $("nomecorpus_di_riferimento").textContent = (r.errore || "calcolo non riuscito") + avvisi;
+        return;
+      }
+      mostraCorpusDiRiferimento();
+      $("studio").textContent = "";
+      rinfrescaVistaVicino();
+    };
+    setTimeout(giro, 20);
+  };
+
+  $("carica").classList.remove("hide");
+  $("carica").onclick = () => sceltaDelFoglio.click();
+  sceltaDelFoglio.onchange = async () => {
+    const f = sceltaDelFoglio.files[0]; if (!f) return;
+    const url = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(f); });
+    py.globals.set("CORPUS_B64", url.slice(url.indexOf(",") + 1));
+    py.runPython("import base64\nCORPUS_NUOVO = base64.b64decode(CORPUS_B64)\nfor _m in _MEMORIE: _m.clear()");
+    py.globals.set("NOME_CORPUS", f.name);
+    NOME_FILE_STUDIO = f.name;
+    $("nomefile").textContent = `Corpus di studio: «${f.name}»`;
+    $("blocco-riferimento").classList.remove("hide");
+    if (modo === "distanza" && CON_STUDIO) { $("studia").classList.remove("hide"); $("studio").textContent = ""; }
+    CORPUS_CARICATO = true; NOME_RISULTATI = "";
+    sceltaDelFoglio.value = "";
+    if (spuntaStudioRif.checked) {
+      calcolaRiferimentoDaStudio();
+      if (modo === "vicino") rinfrescaVistaVicino(["1"]);
+    } else {
+      mostraCorpusDiRiferimento();
+      if (modo === "vicino") rinfrescaVistaVicino(["1"]);
+    }
+  };
+
+  spuntaStudioRif.onchange = () => {
+    if (spuntaStudioRif.checked) {
+      calcolaRiferimentoDaStudio();
+    } else {
+      py.globals.get("disattiva_riferimento_studio")();
+      mostraCorpusDiRiferimento();
+      rinfrescaVistaVicino();
+    }
+  };
+
+  $("corpus_di_riferimento").onclick = () => fileCorpusDiRiferimento.click();
+  fileCorpusDiRiferimento.onchange = async () => {
+    const f = fileCorpusDiRiferimento.files[0]; fileCorpusDiRiferimento.value = ""; if (!f) return;
+    spuntaStudioRif.checked = false;
+    if (/\.ya?ml$/i.test(f.name)) {
+      const testo = await f.text();
+      const errore = py.globals.get("corpus_di_riferimento_da_yaml")(f.name, testo, "", false);
+      if (errore) { $("nomecorpus_di_riferimento").textContent = errore; return; }
+      mostraCorpusDiRiferimento(); $("studio").textContent = ""; rinfrescaVistaVicino(); return;
+    }
+    const url = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(f); });
+    const inizio = JSON.parse(py.globals.get("corpus_di_riferimento_inizia")(f.name, url.slice(url.indexOf(",") + 1)));
+    const avvisi = inizio.avvisi.length ? " — " + inizio.avvisi.join(" ") : "";
+    if (!inizio.poesie) { $("nomecorpus_di_riferimento").textContent = "corpus di riferimento non calcolato" + avvisi; return; }
+    spuntaStudioRif.disabled = true; $("corpus_di_riferimento").disabled = true; $("studia").disabled = true;
+    const passo = py.globals.get("corpus_di_riferimento_passo");
+    const giro = () => {
+      const r = JSON.parse(passo(4));
+      $("nomecorpus_di_riferimento").textContent = `calcolo «${f.name}»: ${r.fatte}/${r.totale} componimenti (${r.versi} versi)…` + avvisi;
+      if (!r.finito) { setTimeout(giro, 0); return; }
+      spuntaStudioRif.disabled = false; $("corpus_di_riferimento").disabled = false; $("studia").disabled = false;
+      if (r.errore || !r.yaml) { $("nomecorpus_di_riferimento").textContent = (r.errore || "corpus di riferimento non calcolato") + avvisi; return; }
+      mostraCorpusDiRiferimento(" — "); $("nomecorpus_di_riferimento").appendChild(scaricaYaml(f.name, r.yaml));
+      $("studio").textContent = "";
+      rinfrescaVistaVicino();
+    };
+    setTimeout(giro, 20);
+  };
+
+  // ---- Lo studio del corpus: un componimento alla volta, con l'avanzamento ----
+  let ultimeScelte = {};
+  const avviaStudio = (scelte, completo) => {
+    const avvio = JSON.parse(py.globals.get("studio_avvia")(JSON.stringify(scelte), completo));
+    if (avvio.errore) { $("studio").textContent = avvio.errore; return; }
+    $("studia").disabled = true;
+    const haEsclusi = Boolean(avvio.esclusi && avvio.esclusi.length && !avvio.interno);
+    $("lbl-g-riferimento").classList.toggle("hide", !haEsclusi);
+    const note = avvio.avvisi.length ? " Attenzione: " + avvio.avvisi.join(" ") : "";
+    const passo = () => {
+      const r = JSON.parse(py.globals.get("studio_passo")());
+      $("studio").textContent = `componimento ${r.fatte} di ${r.totale}: ${r.titolo}` + note;
+      if (!r.finito) { setTimeout(passo, 0); return; }
+      const opzioni = JSON.parse(py.globals.get("grafici_dallo_studio")());
+      py.globals.get("confronto_avvia")();
+      setTimeout(() => confronto(opzioni), 0);
+    };
+    const confronto = (opzioni) => {
+      const c = JSON.parse(py.globals.get("confronto_passo")());
+      if (!c.finito) {
+        $("studio").textContent = `${c.cosa} contro il caso: ${c.fatti} di ${c.totale}` + note;
+        setTimeout(() => confronto(opzioni), 0); return;
+      }
+      $("studio").textContent = "studio completato: tabelle e grafici qui sotto." + note;
+      $("studia").disabled = false;
+      $("g-riferimento").value = completo ? "completo" : "ridotto";
+      mostraGrafici(opzioni);
+    };
+    $("studio").textContent = "avvio lo studio…" + note;
+    setTimeout(passo, 20);
+  };
+  $("studia").onclick = () => {
+    const prep = JSON.parse(py.globals.get("studio_prepara")());
+    if (prep.errore) { $("studio").textContent = prep.errore; return; }
+    if (prep.interno) {
+      ultimeScelte = {};
+      avviaStudio({}, true);
+      return;
+    }
+    const scelte = {};
+    for (const c of prep.corrispondenze) {
+      if (c["nel corpus di riferimento"]) continue;
+      const elenco = c.candidati.length ? c.candidati : prep.autori;
+      if (!elenco || !elenco.length) continue;
+      const r = prompt(`«${c.autore}» corrisponde a uno di questi autori presenti nel corpus di riferimento?\n` +
+        elenco.map((a, i) => `${i + 1}. ${a}`).join("\n") + "\n\nScrivi il numero, oppure lascia vuoto per «nessuno».", "");
+      const k = parseInt(r, 10);
+      scelte[c.autore] = (k >= 1 && k <= elenco.length) ? elenco[k - 1] : null;
+    }
+    ultimeScelte = scelte;
+    const daEscludere = prep.corrispondenze.map((c) => c["nel corpus di riferimento"] || scelte[c.autore]).filter(Boolean);
+    const completo = daEscludere.length > 0 && !confirm("Dal corpus di riferimento verranno esclusi " + [...new Set(daEscludere)].join(", ") +
+      " perché presenti nel corpus studiato.\nPremi OK per confermare (consigliato), Annulla per usare il corpus di riferimento completo.");
+    avviaStudio(scelte, completo);
+  };
+  $("g-riferimento").onchange = () => {
+    if (!CORPUS_CARICATO) { alert("Per cambiare il corpus di riferimento carica di nuovo il foglio del corpus."); return; }
+    avviaStudio(ultimeScelte, $("g-riferimento").value === "completo");
+  };
+  if (CON_STUDIO && modo === "distanza") $("carica-json").classList.remove("hide");
+  $("carica-json").onclick = () => $("file-json").click();
+  $("file-json").onchange = async () => {
+    const f = $("file-json").files[0]; if (!f) return;
+    const url = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(f); });
+    const opzioni = JSON.parse(py.globals.get("carica_risultati")(url.slice(url.indexOf(",") + 1)));
+    $("file-json").value = "";
+    if (opzioni.errore) { $("studio").textContent = opzioni.errore; return; }
+    NOME_RISULTATI = f.name.replace(/^studio_/, "").replace(/_analisi_\d{4}-\d{2}-\d{2}\.json$/, "").replace(/\.json$/, "");
+    $("lbl-g-riferimento").classList.add("hide");
+    $("studio").textContent = "risultati caricati da «" + f.name + "»: grafici qui sotto.";
+    mostraGrafici(opzioni);
+  };
+  GRAFICI_PY = py;
+  term.onclick = () => { if (!rigaInput.classList.contains("hide") && !getSelection().toString()) campo.focus({ preventScroll: true }); };
+}
+
+// ---- Grafici dello studio del corpus ----------------------------------------
+let CORPUS_CARICATO = false, NOME_FILE_STUDIO = "", NOME_RISULTATI = "", GRAFICI_PY = null, OPZIONI = null, ELENCO = null, apriPoesia = null;
+// Colori distinguibili anche da chi non vede bene i colori (Okabe e Ito),
+// sempre insieme a un motivo o a una forma e a un'etichetta scritta.
+const COLORI = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#666666"];
+const MOTIVI = ["pieno", "righe", "punti", "griglia", "oblique", "verticali", "pieno", "righe"];
+const FORME = ["cerchio", "quadrato", "triangolo", "rombo", "croce", "stella", "cerchio", "quadrato"];
+const NS = "http://www.w3.org/2000/svg";
+const virgola = (x, d = 1) => (x === null || x === undefined || isNaN(x)) ? "" : Number(x).toFixed(d).replace(".", ",");
+const pc = (x, d = 1) => (x === null || x === undefined) ? "" : virgola(100 * x, d) + "%";
+// Le etichette dell'asse con i decimali che servono al passo (2,5; 0,25; 10).
+const tacca = (v, passo) => { const d = Math.abs(passo - Math.round(passo)) < 1e-9 ? 0 : Math.abs(10 * passo - Math.round(10 * passo)) < 1e-9 ? 1 : 2; return virgola(Math.abs(v) < 1e-12 ? 0 : v, d); };
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function aCapo(testo, n) {
+  const parole = String(testo).split(" "); const righe = []; let r = "";
+  for (const p of parole) { if ((r + " " + p).trim().length > n && r) { righe.push(r); r = p; } else r = (r + " " + p).trim(); }
+  if (r) righe.push(r); return righe;
+}
+function defsMotivi() {
+  return "<defs>" + COLORI.map((c, i) => {
+    const m = MOTIVI[i], id = "m" + i;
+    let segno = "";
+    if (m === "righe") segno = `<path d="M0 3H6" stroke="#fff" stroke-width="1.2"/>`;
+    if (m === "punti") segno = `<circle cx="3" cy="3" r="1.1" fill="#fff"/>`;
+    if (m === "griglia") segno = `<path d="M0 3H6M3 0V6" stroke="#fff" stroke-width="1"/>`;
+    if (m === "oblique") segno = `<path d="M0 6L6 0" stroke="#fff" stroke-width="1.2"/>`;
+    if (m === "verticali") segno = `<path d="M3 0V6" stroke="#fff" stroke-width="1.2"/>`;
+    return `<pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="${c}"/>${segno}</pattern>`;
+  }).join("") + "</defs>";
+}
+const riempi = (i) => `url(#m${i % COLORI.length})`;
+function forma(tipo, x, y, r, colore) {
+  const c = `fill="${colore}" stroke="#000" stroke-width="0.6"`;
+  if (tipo === "quadrato") return `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" ${c}/>`;
+  if (tipo === "triangolo") return `<path d="M${x} ${y - r * 1.2}L${x + r * 1.1} ${y + r * 0.8}L${x - r * 1.1} ${y + r * 0.8}Z" ${c}/>`;
+  if (tipo === "rombo") return `<path d="M${x} ${y - r * 1.3}L${x + r * 1.1} ${y}L${x} ${y + r * 1.3}L${x - r * 1.1} ${y}Z" ${c}/>`;
+  if (tipo === "croce") return `<path d="M${x - r} ${y - r}L${x + r} ${y + r}M${x - r} ${y + r}L${x + r} ${y - r}" stroke="${colore}" stroke-width="2.4"/>`;
+  if (tipo === "stella") return `<path d="M${x} ${y - r * 1.3}L${x + r * 0.4} ${y - r * 0.3}L${x + r * 1.3} ${y - r * 0.3}L${x + r * 0.6} ${y + r * 0.3}L${x + r * 0.9} ${y + r * 1.2}L${x} ${y + r * 0.7}L${x - r * 0.9} ${y + r * 1.2}L${x - r * 0.6} ${y + r * 0.3}L${x - r * 1.3} ${y - r * 0.3}L${x - r * 0.4} ${y - r * 0.3}Z" ${c}/>`;
+  return `<circle cx="${x}" cy="${y}" r="${r}" ${c}/>`;
+}
+function scalaBella(massimo) {
+  if (!(massimo > 0)) return [1, 0.25];
+  const e = Math.pow(10, Math.floor(Math.log10(massimo))); const f = massimo / e;
+  const passo = f <= 1.5 ? 0.25 : f <= 3 ? 0.5 : f <= 6 ? 1 : 2;
+  const top = Math.ceil(massimo / (passo * e)) * passo * e;
+  return [top, passo * e];
+}
+function legenda(nomi, x, y, larghezza, simbolo) {
+  let out = "", cx = x, cy = y;
+  nomi.forEach((n, i) => {
+    const w = 26 + Math.min(n.length, 34) * 6.6;
+    if (cx + w > x + larghezza) { cx = x; cy += 18; }
+    out += simbolo(i, cx, cy) + `<text x="${cx + 18}" y="${cy + 4}" font-size="12">${esc(n.length > 34 ? n.slice(0, 33) + "…" : n)}</text>`;
+    cx += w;
+  });
+  return [out, cy + 18];
+}
+const quadratino = (i, x, y) => `<rect x="${x}" y="${y - 7}" width="13" height="13" fill="${riempi(i)}" stroke="#000" stroke-width="0.5"/>`;
+const formina = (i, x, y) => forma(FORME[i % FORME.length], x + 6, y, 5, COLORI[i % COLORI.length]);
+
+// Cornice comune: sfondo bianco, titolo, conteggi, corpo, corpus di riferimento,
+// confronto, versione e data (tutto dentro l'immagine scaricata).
+function cornice(d, corpo, altezzaCorpo, piede) {
+  const W = 760, testa = [], fine = [];
+  aCapo(d.titolo, 70).forEach((r) => testa.push([r, 17, "bold"]));
+  aCapo(d.conteggi, 115).forEach((r) => testa.push([r, 11.5, "normal"]));
+  let y = 22, out = "";
+  for (const [r, f, w] of testa) { out += `<text x="14" y="${y}" font-size="${f}" font-weight="${w}">${esc(r)}</text>`; y += f + 5; }
+  const inizio = y + 4;
+  out += `<g transform="translate(0,${inizio})">${corpo}</g>`;
+  y = inizio + altezzaCorpo + 6;
+  for (const riga of piede) aCapo(riga, 120).forEach((r) => fine.push(r));
+  fine.push(`Composita solvantur, versione ${d.versione || "?"}; ${new Date().toISOString().slice(0, 10)}.`);
+  for (const r of fine) { out += `<text x="14" y="${y + 11}" font-size="11" fill="#333">${esc(r)}</text>`; y += 15; }
+  const H = y + 10;
+  return `<svg xmlns="${NS}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Helvetica, Arial, sans-serif" fill="#111">` +
+    defsMotivi() + `<rect width="${W}" height="${H}" fill="#fff"/>` + out + `</svg>`;
+}
+
+// Barre affiancate: categorie in orizzontale, un gruppo accanto all'altro;
+// la forbice delle alternative è una barretta sottile sul valore.
+function disegnaBarre(p) {
+  const W = 760, sx = 56, dx = 14, H = 250, nomi = p.serie.map((s) => s.nome);
+  const scala = p.percento ? 100 : 1;
+  let massimo = 0;
+  p.serie.forEach((s) => s.punti.forEach((q) => { if (q) massimo = Math.max(massimo, scala * q.massimo, scala * q.valore); }));
+  const [top, passo] = scalaBella(massimo);
+  const C = p.categorie.length, S = p.serie.length, banda = (W - sx - dx) / Math.max(C, 1), b = banda * 0.8 / Math.max(S, 1);
+  const y = (v) => H - (v / top) * H;
+  let out = "";
+  for (let v = 0; v <= top + 1e-9; v += passo) {
+    out += `<line x1="${sx}" x2="${W - dx}" y1="${y(v) + 10}" y2="${y(v) + 10}" stroke="#ddd"/><text x="${sx - 6}" y="${y(v) + 14}" font-size="11" text-anchor="end">${tacca(v, passo)}</text>`;
+  }
+  out += `<text x="12" y="${H / 2 + 10}" font-size="11" transform="rotate(-90 12 ${H / 2 + 10})" text-anchor="middle">${esc(p.unita === "%" ? "% dei versi" : p.unita)}</text>`;
+  p.categorie.forEach((c, i) => {
+    const x0 = sx + i * banda + banda * 0.1;
+    p.serie.forEach((s, j) => {
+      const q = s.punti[i]; if (!q) return;
+      const v = scala * q.valore, x = x0 + j * b;
+      out += `<rect x="${x}" y="${y(v) + 10}" width="${Math.max(b - 1, 1)}" height="${H - y(v)}" fill="${riempi(j)}" stroke="#000" stroke-width="0.4"${rimando(p, s.nome)}><title>${esc(s.nome)}, ${esc(c)}: ${virgola(v)}</title></rect>`;
+      if (q.massimo - q.minimo > 1e-9) {
+        const cx = x + b / 2 - 0.5;
+        out += `<line x1="${cx}" x2="${cx}" y1="${y(scala * q.minimo) + 10}" y2="${y(scala * q.massimo) + 10}" stroke="#000" stroke-width="1.4"/>` +
+          `<line x1="${cx - 3}" x2="${cx + 3}" y1="${y(scala * q.massimo) + 10}" y2="${y(scala * q.massimo) + 10}" stroke="#000"/><line x1="${cx - 3}" x2="${cx + 3}" y1="${y(scala * q.minimo) + 10}" y2="${y(scala * q.minimo) + 10}" stroke="#000"/>`;
+      }
+      if (b >= 15) out += `<text x="${x + b / 2}" y="${y(v) + 6}" font-size="${b >= 26 ? 10 : 8}" text-anchor="middle">${v === 0 ? "0" : virgola(v, v >= 10 ? 0 : 1)}</text>`;
+    });
+    const lx = sx + i * banda + banda / 2;
+    out += C > 6 ? `<text x="${lx}" y="${H + 24}" font-size="11" text-anchor="end" transform="rotate(-35 ${lx} ${H + 24})">${esc(c)}</text>`
+      : `<text x="${lx}" y="${H + 26}" font-size="11.5" text-anchor="middle">${esc(c)}</text>`;
+  });
+  const sotto = C > 6 ? 90 : 42;
+  const [leg, fine] = legenda(nomi, sx, H + sotto, W - sx - dx, quadratino);
+  if (p.sottotitolo) return [`<text x="14" y="12" font-size="13" font-weight="bold">${esc(p.sottotitolo)}</text><g transform="translate(0,22)">${out + leg}</g>`, fine + 26];
+  return [out + leg, fine + 4];
+}
+
+// Barre impilate orizzontali: una barra per gruppo, i pezzi sono le categorie.
+function disegnaImpilate(p) {
+  const W = 760, sx = 170, dx = 20, alta = 26, gap = 10;
+  let out = "", y0 = 0;
+  if (p.sottotitolo) { out += `<text x="14" y="14" font-size="13" font-weight="bold">${esc(p.sottotitolo)}</text>`; y0 = 24; }
+  p.barre.forEach((barra, i) => {
+    const y = y0 + i * (alta + gap), tot = barra.pezzi.reduce((a, x) => a + (x.quota || 0), 0) || 1;
+    out += `<text x="${sx - 8}" y="${y + alta / 2 + 4}" font-size="12" text-anchor="end"${rimando(p, barra.nome)}>${esc(barra.nome.length > 26 ? barra.nome.slice(0, 25) + "…" : barra.nome)}</text>`;
+    let x = sx;
+    barra.pezzi.forEach((pz, j) => {
+      const w = (W - sx - dx) * (pz.quota || 0) / tot; if (w <= 0) return;
+      out += `<rect x="${x}" y="${y}" width="${w}" height="${alta}" fill="${riempi(j)}" stroke="#000" stroke-width="0.4"${rimando(p, barra.nome)}><title>${esc(barra.nome)}, ${esc(pz.categoria)}: ${pc(pz.quota)}${pz.conta !== undefined ? " (" + pz.conta + ")" : ""}</title></rect>`;
+      if (w > 34) out += `<rect x="${x + w / 2 - 19}" y="${y + 6}" width="38" height="14" fill="#fff" opacity="0.85"/><text x="${x + w / 2}" y="${y + 17}" font-size="10.5" text-anchor="middle">${pc(pz.quota, 0)}</text>`;
+      x += w;
+    });
+  });
+  const fondo = y0 + p.barre.length * (alta + gap) + 8;
+  const [leg, fine] = legenda(p.categorie, sx, fondo + 8, W - sx - dx, quadratino);
+  return [out + leg, fine + 4];
+}
+
+// Punti: uno per poesia, forma e colore per gruppo.
+function disegnaPunti(p) {
+  const W = 760, sx = 60, dx = 20, H = 280;
+  const xs = p.punti.map((q) => q.x), ys = p.punti.map((q) => p.percento ? 100 * q.y : q.y);
+  const xmin = Math.min(...xs, 1) - 1, xmax = Math.max(...xs, 11) + 1;
+  const [top, passo] = scalaBella(Math.max(...ys, p.percento ? 10 : 1));
+  const X = (v) => sx + (v - xmin) / (xmax - xmin) * (W - sx - dx), Y = (v) => 10 + H - v / top * H;
+  let out = "";
+  for (let v = 0; v <= top + 1e-9; v += passo) out += `<line x1="${sx}" x2="${W - dx}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd"/><text x="${sx - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end">${tacca(v, passo)}</text>`;
+  for (let v = Math.ceil(xmin); v <= xmax; v++) out += `<text x="${X(v)}" y="${H + 26}" font-size="11" text-anchor="middle">${v}</text>`;
+  out += `<text x="${(sx + W) / 2}" y="${H + 42}" font-size="11.5" text-anchor="middle">${esc(p.asse_x)}</text>`;
+  out += `<text x="14" y="${H / 2 + 10}" font-size="11" transform="rotate(-90 14 ${H / 2 + 10})" text-anchor="middle">${esc(p.asse_y + (p.percento ? " (%)" : ""))}</text>`;
+  const indice = Object.fromEntries(p.gruppi.map((g, i) => [g, i]));
+  // Spostamento orizzontale minimo per i punti sovrapposti (stessa misura di base).
+  const visti = {};
+  p.punti.forEach((q, k) => {
+    const i = indice[q.gruppo] ?? 0, chiave = q.x + ":" + Math.round(ys[k]);
+    const n = visti[chiave] = (visti[chiave] || 0) + 1;
+    const x = X(q.x) + (n - 1) * 5 * (n % 2 ? 1 : -1);
+    out += `<g${q.poesia ? ` data-poesia="${q.poesia}"` : ""}><title>${esc(q.nome)} (${esc(q.gruppo)}): ${q.versi} versi, base ${q.x}, ${p.percento ? pc(q.y) : virgola(q.y, 2)}</title>${forma(FORME[i % FORME.length], x, Y(ys[k]), 4.5, COLORI[i % COLORI.length])}</g>`;
+  });
+  const [leg, fine] = legenda(p.gruppi, sx, H + 64, W - sx - dx, formina);
+  return [out + leg, fine + 4];
+}
+
+// Mappa a colori: righe le posizioni, colonne i gruppi; il valore è scritto in ogni casella.
+function disegnaMappa(p) {
+  const W = 760, sx = 60, alta = 22, C = p.colonne.length, larga = Math.min(140, (W - sx - 20) / Math.max(C, 1));
+  let out = "";
+  p.colonne.forEach((c, j) => {
+    out += `<text x="${sx + j * larga + larga / 2}" y="12" font-size="11.5" text-anchor="middle"${rimando(p, c)}>${esc(c.length > 20 ? c.slice(0, 19) + "…" : c)}</text>` +
+      `<text x="${sx + j * larga + larga / 2}" y="26" font-size="10" text-anchor="middle" fill="#444">${p.denominatori[j]} versi</text>`;
+  });
+  p.righe.forEach((r, i) => {
+    const y = 34 + i * alta;
+    out += `<text x="${sx - 8}" y="${y + 15}" font-size="12" text-anchor="end">${esc(r)}</text>`;
+    p.colonne.forEach((c, j) => {
+      const v = p.celle[i][j];
+      const chiaro = v === null ? "#f2f2f2" : `rgb(${Math.round(247 - 239 * v)},${Math.round(251 - 203 * v)},${Math.round(255 - 148 * v)})`;
+      out += `<rect x="${sx + j * larga}" y="${y}" width="${larga - 2}" height="${alta - 2}" fill="${chiaro}" stroke="#bbb" stroke-width="0.5"/>` +
+        `<text x="${sx + j * larga + larga / 2 - 1}" y="${y + 15}" font-size="11" text-anchor="middle" fill="${v !== null && v > 0.55 ? "#fff" : "#111"}">${v === null ? "–" : pc(v, 0)}</text>`;
+    });
+  });
+  const fondo = 34 + p.righe.length * alta + 16;
+  out += `<text x="${sx}" y="${fondo}" font-size="11">Colore e numero: quota dei versi con l'ictus in quella posizione (più scuro = più versi).</text>`;
+  return [out, fondo + 8];
+}
+
+// Linea: valori nell'ordine (o nel tempo), con righe verticali e nomi dove comincia ogni raccolta.
+function disegnaLinea(p) {
+  const W = 760, sx = 60, dx = 20, H = 240, scala = p.percento ? 100 : 1;
+  const ys = p.y.map((v) => v === null ? null : scala * v), validi = ys.filter((v) => v !== null);
+  const [top, passo] = scalaBella(Math.max(...validi, p.percento ? 10 : 1));
+  const xmin = Math.min(...p.x), xmax = Math.max(...p.x) === xmin ? xmin + 1 : Math.max(...p.x);
+  const X = (v) => sx + (v - xmin) / (xmax - xmin) * (W - sx - dx), Y = (v) => 30 + H - v / top * H;
+  let out = p.sottotitolo ? `<text x="14" y="14" font-size="13" font-weight="bold">${esc(p.sottotitolo)}</text>` : "";
+  for (let v = 0; v <= top + 1e-9; v += passo) out += `<line x1="${sx}" x2="${W - dx}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd"/><text x="${sx - 6}" y="${Y(v) + 4}" font-size="11" text-anchor="end">${tacca(v, passo)}</text>`;
+  (p.inizi || []).forEach((z, i) => {
+    out += `<line x1="${X(z.posto)}" x2="${X(z.posto)}" y1="${Y(top)}" y2="${Y(0)}" stroke="#888" stroke-dasharray="3 3"/>` +
+      `<text x="${X(z.posto) + 3}" y="${Y(top) - 4 - (i % 2) * 12}" font-size="10.5">${esc(z.nome.length > 28 ? z.nome.slice(0, 27) + "…" : z.nome)}</text>`;
+  });
+  let d = "";
+  ys.forEach((v, i) => { if (v === null) return; d += (d ? "L" : "M") + X(p.x[i]) + " " + Y(v); });
+  out += `<path d="${d}" fill="none" stroke="${COLORI[0]}" stroke-width="2"/>`;
+  ys.forEach((v, i) => {
+    if (v === null) return;
+    if (p.etichette || ys.length <= 60) out += forma("cerchio", X(p.x[i]), Y(v), 2.6, COLORI[0]);
+    if (p.etichette) out += `<text x="${X(p.x[i]) + 5}" y="${Y(v) - 6}" font-size="10.5">${esc(p.etichette[i])} (${p.x[i]}): ${virgola(v, 1)}</text>`;
+  });
+  // Un bersaglio invisibile per ogni poesia: il clic apre la sua lettura ravvicinata.
+  if (p.poesie) ys.forEach((v, i) => {
+    if (v === null || !p.poesie[i]) return;
+    out += `<circle cx="${X(p.x[i])}" cy="${Y(v)}" r="5" fill="#000" fill-opacity="0" data-poesia="${p.poesie[i]}"><title>${esc((p.nomi || [])[i] || "")} (${p.x[i]}): ${virgola(v, 1)}</title></circle>`;
+  });
+  const tacche = p.etichette ? [...new Set(p.x)] : [xmin, Math.round((xmin + xmax) / 2), xmax];
+  tacche.forEach((v) => { out += `<text x="${X(v)}" y="${H + 46}" font-size="11" text-anchor="middle">${v}</text>`; });
+  out += `<text x="${(sx + W) / 2}" y="${H + 62}" font-size="11.5" text-anchor="middle">${esc(p.asse_x)}</text>`;
+  out += `<text x="${sx}" y="${H + 78}" font-size="11">${esc(p.asse_y + (p.percento ? " (%)" : ""))}</text>`;
+  return [out, H + 86];
+}
+
+// Istogramma con una linea di riferimento (per «osservato contro caso»): p.classi
+// [{da, a, conta}], p.riferimento {valore, nome}.
+function disegnaIstogramma(p) {
+  const W = 760, sx = 56, dx = 20, H = 220, massimo = Math.max(...p.classi.map((c) => c.conta), 1);
+  const lo = Math.min(...p.classi.map((c) => c.da), p.riferimento ? p.riferimento.valore : Infinity);
+  const hi = Math.max(...p.classi.map((c) => c.a), p.riferimento ? p.riferimento.valore : -Infinity);
+  const X = (v) => sx + (v - lo) / ((hi - lo) || 1) * (W - sx - dx), Y = (v) => 10 + H - v / massimo * H;
+  let out = "";
+  p.classi.forEach((c) => { out += `<rect x="${X(c.da)}" y="${Y(c.conta)}" width="${Math.max(X(c.a) - X(c.da) - 1, 1)}" height="${H + 10 - Y(c.conta)}" fill="${riempi(4)}" stroke="#000" stroke-width="0.4"/>`; });
+  if (p.riferimento) out += `<line x1="${X(p.riferimento.valore)}" x2="${X(p.riferimento.valore)}" y1="0" y2="${H + 10}" stroke="${COLORI[5]}" stroke-width="2.5"/><text x="${X(p.riferimento.valore) + 4}" y="12" font-size="11.5">${esc(p.riferimento.nome)}: ${virgola(p.riferimento.valore, 2)}</text>`;
+  out += `<text x="${sx}" y="${H + 30}" font-size="11">${virgola(lo, 2)}</text><text x="${W - dx}" y="${H + 30}" font-size="11" text-anchor="end">${virgola(hi, 2)}</text>`;
+  out += `<text x="${(sx + W) / 2}" y="${H + 46}" font-size="11.5" text-anchor="middle">${esc(p.asse_x || "")}</text>`;
+  return [out, H + 54];
+}
+
+// Prima e dopo: due punti collegati per ogni voce (per esempio due edizioni).
+// p.voci [{nome, prima, dopo}], p.nomi [nome di prima, nome di dopo].
+function disegnaPrimaDopo(p) {
+  const W = 760, sx = 190, dx = 30, alta = 22, scala = p.percento ? 100 : 1;
+  const massimo = Math.max(...p.voci.flatMap((v) => [v.prima, v.dopo]).map((v) => scala * v), 1), [top] = scalaBella(massimo);
+  const X = (v) => sx + scala * v / top * (W - sx - dx);
+  let out = "";
+  p.voci.forEach((v, i) => {
+    const y = 10 + i * alta;
+    out += `<text x="${sx - 8}" y="${y + 4}" font-size="11.5" text-anchor="end">${esc(v.nome)}</text><line x1="${X(v.prima)}" x2="${X(v.dopo)}" y1="${y}" y2="${y}" stroke="#888" stroke-width="2"/>` +
+      forma(FORME[0], X(v.prima), y, 5, COLORI[0]) + forma(FORME[1], X(v.dopo), y, 5, COLORI[1]);
+  });
+  const [leg, fine] = legenda(p.nomi, sx, 10 + p.voci.length * alta + 12, W - sx - dx, formina);
+  return [out + leg, fine];
+}
+
+// Il gruppo è una poesia (raggruppamento per componimento): l'elemento rimanda alla sua lettura.
+function rimando(p, nome) { const n = p.rimandi && p.rimandi[nome]; return n ? ` data-poesia="${n}"` : ""; }
+
+const DISEGNI = { barre: disegnaBarre, impilate: disegnaImpilate, punti: disegnaPunti, mappa: disegnaMappa, linea: disegnaLinea, istogramma: disegnaIstogramma, prima_dopo: disegnaPrimaDopo };
+
+function svgDelGrafico(d, frasiConfronto) {
+  let corpo = "", alto = 0;
+  for (const p of d.pannelli) {
+    p.rimandi = d.poesie_dei_gruppi || null;
+    const [pezzo, h] = DISEGNI[d.tipo](p);
+    corpo += `<g transform="translate(0,${alto})">${pezzo}</g>`; alto += h + 10;
+  }
+  const piede = [d.riferimento, ...(d.avvisi || []), ...(frasiConfronto || [])];
+  return cornice(d, corpo, alto, piede);
+}
+
+function salvaFile(nome, blob) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function pngBlob(svg) {
+  return new Promise((ok, ko) => {
+    // Le misure dal tag <svg> (possono avere i decimali, es. height="542.5"), non dai disegni dentro.
+    const img = new Image(), m = svg.match(/<svg[^>]*?\swidth="([\d.]+)"[^>]*?\sheight="([\d.]+)"/), w = Math.ceil(+m[1]), h = Math.ceil(+m[2]), k = 3;
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = w * k; c.height = h * k;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((b) => b ? ok(b) : ko(new Error("immagine non riuscita")), "image/png");
+    };
+    img.onerror = () => ko(new Error("immagine non riuscita"));
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+function png(svg, nome) { pngBlob(svg).then((b) => salvaFile(nome, b)); }
+
+// ---- Un file .zip con tutto (senza librerie: zip «non compresso», che ogni
+// sistema apre con un doppio clic) ----------------------------------------
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function creaZip(file) {  // file: [[nome, Uint8Array]]
+  const enc = new TextEncoder(), parti = [], centrale = []; let pos = 0;
+  const d = new Date(), ora = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), giorno = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const [nome, dati] of file) {
+    const n = enc.encode(nome), crc = crc32(dati), l = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, ora, 2], [12, giorno, 2], [14, crc, 4], [18, dati.length, 4], [22, dati.length, 4], [26, n.length, 2], [28, 0, 2]]
+      .forEach(([o, v, k]) => k === 4 ? l.setUint32(o, v, true) : l.setUint16(o, v, true));
+    const c = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 0x0314, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, ora, 2], [14, giorno, 2], [16, crc, 4], [20, dati.length, 4], [24, dati.length, 4], [28, n.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0o100644 * 65536, 4], [42, pos, 4]]
+      .forEach(([o, v, k]) => k === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+    parti.push(l, n, dati); centrale.push(c, n); pos += 30 + n.length + dati.length;
+  }
+  const dim = centrale.reduce((a, x) => a + x.byteLength, 0), f = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [8, file.length, 2], [10, file.length, 2], [12, dim, 4], [16, pos, 4]].forEach(([o, v, k]) => k === 4 ? f.setUint32(o, v, true) : f.setUint16(o, v, true));
+  return new Blob([...parti, ...centrale, f], { type: "application/zip" });
+}
+const daB64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+async function scaricaTutto() {
+  const st = $("g-zip-stato"), bottone = $("g-zip");
+  bottone.disabled = true;
+  try {
+    // I confronti contro il caso finiscono prima, perché le immagini li contengano.
+    while (confrontoAttivo || codaConfronti.length) { st.textContent = "aspetto che finiscano i confronti contro il caso…"; await new Promise((ok) => setTimeout(ok, 300)); }
+    st.textContent = "preparo il file .zip…";
+    const enc = new TextEncoder(), base = `studio_${nomeBase()}_${oggi()}`, file = [];
+    const esito = JSON.parse(GRAFICI_PY.globals.get("studio_file")(oggi(), nomeBase()));
+    esito.file.forEach(([nome, b64]) => file.push([`${base}/tabelle/${nome}`, daB64(b64)]));
+    const elenco = [];
+    for (const s of document.querySelectorAll(".scheda")) {
+      if (!s.svg) continue;
+      const titolo = (s.querySelector(".disegno").getAttribute("aria-label") || s.dataset.quale);
+      const nome = s.nome.replace(/^studio_/, "").replace(`${nomeBase()}_`, "").replace(/_\d{4}-\d{2}-\d{2}$/, "");
+      file.push([`${base}/grafici/${nome}.svg`, enc.encode(s.svg)]);
+      try { file.push([`${base}/grafici/${nome}.png`, new Uint8Array(await (await pngBlob(s.svg)).arrayBuffer())]); } catch (e) {}
+      file.push([`${base}/dati dei grafici/${nome}.csv`, daB64(GRAFICI_PY.globals.get("csv_grafico")(s.chiave))]);
+      const scelte = [...s.querySelectorAll("[data-k]")].map((e) => `${e.dataset.k} ${e.value}`).join(", ");
+      elenco.push(`- ${nome}: ${titolo}${scelte ? " (" + scelte + ")" : ""}`);
+    }
+    const o = opzioniComuni();
+    const rifScelto = $("lbl-g-riferimento").classList.contains("hide") ? "stesso corpus o completo" : $("g-riferimento").selectedOptions[0].textContent;
+    const leggimi = [
+      `Studio del corpus «${nomeBase()}», scaricato il ${oggi().split("-").reverse().join("/")}.`,
+      $("versione").textContent,
+      "",
+      `Scelte dei grafici: raggruppati per ${o.per}${o.per === "intervallo di anni" ? " (" + o.ampiezza + " anni)" : ""}; peso: ${$("g-peso").selectedOptions[0].textContent}; ${o.sicuri ? "solo versi sicuri" : "tutti i versi"}; corpus di riferimento: ${rifScelto}.`,
+      $("g-riferimento-frase").textContent,
+      "",
+      "Cartelle:",
+      "- tabelle: la tabella verso per verso e quella per componimento (CSV per Excel) e i risultati dell'analisi (.json, si riaprono nella pagina con «Riapri studio (.json)…»).",
+      "- grafici: ogni grafico come immagine PNG e SVG.",
+      "- dati dei grafici: i numeri di ogni grafico (CSV per Excel).",
+      "",
+      "Grafici:",
+      ...elenco,
+    ].join("\r\n");
+    file.unshift([`${base}/LEGGIMI.txt`, enc.encode(leggimi)]);
+    salvaFile(base + ".zip", creaZip(file));
+    st.textContent = `fatto: ${base}.zip (${file.length} file).`;
+  } catch (e) {
+    st.textContent = "Il file .zip non è riuscito: " + (e && e.message || e);
+  } finally { bottone.disabled = false; }
+}
+$("g-zip").onclick = scaricaTutto;
+const oggi = () => new Date().toISOString().slice(0, 10);
+const nomeBase = () => (NOME_RISULTATI || NOME_FILE_STUDIO || "corpus").replace(/\.(xlsx|csv)$/i, "").replace(/\s+/g, "-");
+
+function opzioniComuni() {
+  return { per: $("g-per").value, peso: $("g-peso").value, sicuri: $("g-sicuri").checked, ampiezza: parseInt($("g-amp").value, 10) || 10 };
+}
+
+// Coda dei confronti contro il caso: uno alla volta, con l'avanzamento.
+let codaConfronti = [], confrontoAttivo = false;
+function accoda(scheda, opz) { codaConfronti.push([scheda, opz]); if (!confrontoAttivo) prossimoConfronto(); }
+function prossimoConfronto() {
+  const lavoro = codaConfronti.shift();
+  if (!lavoro) { confrontoAttivo = false; return; }
+  confrontoAttivo = true;
+  const [scheda, opz] = lavoro, chiave = JSON.stringify(opz);
+  if (scheda.dataset.opz !== chiave) { prossimoConfronto(); return; }
+  GRAFICI_PY.globals.get("confronto_grafico_avvia")(chiave);
+  const passo = () => {
+    if (scheda.dataset.opz !== chiave) { prossimoConfronto(); return; }
+    const r = JSON.parse(GRAFICI_PY.globals.get("confronto_grafico_passo")());
+    if (!r.finito) { scheda.querySelector(".confronto").textContent = `Confronto contro il caso: ${r.fatti} di ${r.totale} rimescolamenti…`; setTimeout(passo, 0); return; }
+    scheda.frasi = r.frasi;
+    scheda.querySelector(".confronto").textContent = r.frasi.join(" ");
+    disegnaScheda(scheda, false);
+    setTimeout(prossimoConfronto, 0);
+  };
+  setTimeout(passo, 0);
+}
+
+function disegnaScheda(scheda, ricalcola = true) {
+  const quale = scheda.dataset.quale, opz = Object.assign({ quale }, opzioniComuni());
+  const sel = (k) => scheda.querySelector(`[data-k="${k}"]`);
+  if (sel("misura")) opz.misura = parseInt(sel("misura").value, 10);
+  if (sel("valore")) opz.valore = sel("valore").value;
+  if (sel("finestra")) opz.finestra = parseInt(sel("finestra").value, 10) || 5;
+  if (sel("asse")) opz.asse = sel("asse").value;
+  const chiave = JSON.stringify(opz);
+  const d = JSON.parse(GRAFICI_PY.globals.get("dati_grafico")(chiave));
+  if (ricalcola || scheda.dataset.opz !== chiave) { scheda.frasi = null; scheda.dataset.opz = chiave; }
+  const frasi = scheda.frasi || (d.gruppi.length > 1 ? [] : ["Un solo gruppo: nessun confronto."]);
+  const svg = svgDelGrafico(d, frasi);
+  const disegno = scheda.querySelector(".disegno");
+  disegno.innerHTML = svg;
+  disegno.onclick = (e) => { const t = e.target.closest("[data-poesia]"); if (t && apriPoesia) apriPoesia(parseInt(t.getAttribute("data-poesia"), 10), "grafici"); };
+  scheda.querySelector(".rimandi").textContent = svg.includes("data-poesia=") ? "Un clic su una poesia del grafico apre la sua lettura ravvicinata." : "";
+  const tab = scheda.querySelector("table");
+  tab.innerHTML = "<tr>" + d.colonne.map((c) => `<th>${esc(c)}</th>`).join("") + "</tr>" +
+    d.righe.slice(0, 400).map((r) => "<tr>" + r.map((v) => `<td>${typeof v === "number" ? virgola(v, Number.isInteger(v) ? 0 : 2) : esc(v ?? "")}</td>`).join("") + "</tr>").join("") +
+    (d.righe.length > 400 ? `<tr><td colspan="${d.colonne.length}">… e altre ${d.righe.length - 400} righe nel CSV</td></tr>` : "");
+  scheda.querySelector(".avvisi").textContent = (d.avvisi || []).join(" ");
+  const nome = `studio_${nomeBase()}_grafico-${quale}_${oggi()}`;
+  scheda.svg = svg; scheda.nome = nome; scheda.chiave = chiave;
+  const [bPng, bSvg, bCsv] = scheda.querySelectorAll(".bottoni button");
+  bPng.onclick = () => png(svg, nome + ".png");
+  bSvg.onclick = () => salvaFile(nome + ".svg", new Blob([svg], { type: "image/svg+xml" }));
+  bCsv.onclick = () => {
+    const b64 = GRAFICI_PY.globals.get("csv_grafico")(chiave);
+    salvaFile(nome + ".csv", new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "text/csv" }));
+  };
+  if (!scheda.frasi && d.gruppi.length > 1) { scheda.querySelector(".confronto").textContent = "Confronto contro il caso in attesa…"; accoda(scheda, opz); }
+  else if (scheda.frasi || d.gruppi.length <= 1) scheda.querySelector(".confronto").textContent = frasi.join(" ");
+}
+
+function mostraGrafici(o) {
+  OPZIONI = o;
+  mostraComponimenti();
+  document.body.classList.add("con-grafici");
+  $("grafici").classList.remove("hide");
+  const per = $("g-per"), scelto = per.value;
+  per.innerHTML = o.per.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  per.value = o.per.includes(scelto) ? scelto : "raccolta";
+  $("g-riferimento-frase").textContent = [o.riferimento, o.cambi, ...(o.avvisi || [])].filter(Boolean).join(" ");
+  // I file da scaricare.
+  const box = $("g-file").querySelector("div"); box.innerHTML = "";
+  const esito = JSON.parse(GRAFICI_PY.globals.get("studio_file")(oggi(), nomeBase()));
+  esito.file.forEach(([nome, b64]) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: nome.endsWith(".json") ? "application/json" : "text/csv" }));
+    a.download = nome; a.textContent = nome.replace(/^studio_[^_]*_/, "").replace(/_\d{4}-\d{2}-\d{2}/, "").replace(/-/g, " ");
+    box.appendChild(a);
+  });
+  const schede = $("schede"); schede.innerHTML = ""; codaConfronti = [];
+  for (const [quale, titolo] of o.grafici) {
+    const s = document.createElement("div"); s.className = "scheda"; s.dataset.quale = quale;
+    let extra = "";
+    if (quale === "ictus") extra = `misura <select data-k="misura">${o.misure.map(([m, n, k]) => `<option value="${m}"${m === 11 ? " selected" : ""}>${esc(n)} (${k} versi)</option>`).join("")}</select>`;
+    if (quale === "andamento") extra = `valore <select data-k="valore">${o.valori.map((v) => `<option>${esc(v)}</option>`).join("")}</select>`;
+    if (quale === "tendenza") extra = `valore <select data-k="valore">${o.valori.map((v) => `<option>${esc(v)}</option>`).join("")}</select> media delle ultime <input type="number" data-k="finestra" value="5" min="1" max="50"> poesie`;
+    if (quale === "scarto") extra = `in verticale <select data-k="asse"><option value="quota">quota di versi fuori misura</option><option value="scarto">scarto medio in sillabe</option></select>`;
+    s.innerHTML = `<div class="opz">${extra}</div><div class="disegno" role="img" aria-label="${esc(titolo)}"></div><p class="rimandi"></p><p class="confronto"></p><p class="avvisi"></p>` +
+      `<div class="bottoni"><button>Scarica immagine (PNG)</button><button>Scarica immagine (SVG)</button><button>Scarica dati (CSV)</button></div><table></table>`;
+    s.querySelectorAll("[data-k]").forEach((e) => { e.onchange = () => disegnaScheda(s); });
+    schede.appendChild(s);
+    disegnaScheda(s);
+  }
+}
+["g-per", "g-peso", "g-sicuri", "g-amp"].forEach((id) => {
+  $(id).onchange = () => {
+    $("g-amp-l").classList.toggle("hide", $("g-per").value !== "intervallo di anni");
+    if (OPZIONI) { codaConfronti = []; document.querySelectorAll(".scheda").forEach((s) => disegnaScheda(s)); }
+  };
+});
+
+// ---- I componimenti dello studio (dal 2026-11-23) ---------------------------
+// Elenco gerarchico raccolta › sezione › (sottosezione) › componimento; la
+// sezione «AL POCO LUME – Il ritorno» diventa due livelli. Un clic sul
+// componimento apre la lettura ravvicinata.
+function mostraVista(quale) {
+  const comp = quale === "componimenti";
+  $("vista-grafici").classList.toggle("hide", comp); $("vista-componimenti").classList.toggle("hide", !comp);
+  $("tab-grafici").setAttribute("aria-selected", String(!comp)); $("tab-componimenti").setAttribute("aria-selected", String(comp));
+}
+$("tab-grafici").onclick = () => mostraVista("grafici");
+$("tab-componimenti").onclick = () => mostraVista("componimenti");
+
+function mostraComponimenti() {
+  ELENCO = JSON.parse(GRAFICI_PY.globals.get("elenco_componimenti")());
+  const anniPerMacrotesto = new Map();
+  for (const c of ELENCO) {
+    if (!anniPerMacrotesto.has(c.raccolta)) anniPerMacrotesto.set(c.raccolta, new Set());
+    if (c.anno) anniPerMacrotesto.get(c.raccolta).add(c.anno);
+  }
+  const etichettaMacrotesto = (r) => {
+    const anni = anniPerMacrotesto.get(r);
+    if (!anni || anni.size !== 1) return r;
+    const anno = [...anni][0];
+    return r.endsWith(` (${anno})`) ? r : `${r} (${anno})`;
+  };
+  const radice = { figli: new Map(), poesie: [], versi: 0, quante: 0 };
+  for (const c of ELENCO) {
+    const percorso = [etichettaMacrotesto(c.raccolta), ...String(c.sezione || "").split(/\s+[–—-]\s+/).map((x) => x.trim()).filter(Boolean)];
+    let nodo = radice; nodo.quante++; nodo.versi += c.versi || 0;
+    for (const nome of percorso) {
+      if (!nodo.figli.has(nome)) nodo.figli.set(nome, { figli: new Map(), poesie: [], versi: 0, quante: 0, ordine: [] });
+      const figlio = nodo.figli.get(nome);
+      if (!nodo.ordine) nodo.ordine = [];
+      if (!nodo.ordine.some((x) => x.nodo === nome)) nodo.ordine.push({ nodo: nome });
+      nodo = figlio; nodo.quante++; nodo.versi += c.versi || 0;
+    }
+    nodo.poesie.push(c); (nodo.ordine = nodo.ordine || []).push({ poesia: c });
+  }
+  const poesia = (c) => `<li data-cerca="${esc(norma([c.componimento, c.raccolta, c.sezione].join(" ")))}"><span class="num">${c.n}</span><button data-n="${c.n}">${esc(c.componimento)}</button><span class="meta">${c.versi} vv.${c.base ? " · base " + c.base : ""}${c.ipotesi ? " · " + esc(c.ipotesi) : ""}</span></li>`;
+  const nodoHtml = (nome, nodo, livello) => {
+    let dentro = "", lista = [];
+    const chiudi = () => { if (lista.length) { dentro += `<ol>${lista.join("")}</ol>`; lista = []; } };
+    for (const x of nodo.ordine || []) {
+      if (x.poesia) lista.push(poesia(x.poesia));
+      else { chiudi(); dentro += nodoHtml(x.nodo, nodo.figli.get(x.nodo), livello + 1); }
+    }
+    chiudi();
+    return `<details class="liv${livello}"><summary>${esc(nome)}<span class="conta">${nodo.quante} componiment${nodo.quante === 1 ? "o" : "i"} · ${nodo.versi} versi</span></summary>${dentro}</details>`;
+  };
+  $("albero").innerHTML = [...radice.figli.keys()].map((k) => nodoHtml(k, radice.figli.get(k), 1)).join("");
+  $("conta-componimenti").textContent = `${ELENCO.length} componimenti`;
+  $("cerca-componimento").value = "";
+  $("albero").onclick = (e) => {
+    const b = e.target.closest("button[data-n]"); if (!b || !apriPoesia) return;
+    document.querySelectorAll("#albero li.ultima").forEach((li) => li.classList.remove("ultima"));
+    b.parentElement.classList.add("ultima");
+    apriPoesia(parseInt(b.dataset.n, 10), "componimenti");
+  };
+}
+const norma = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+$("espandi-tutto").onclick = () => document.querySelectorAll("#albero details").forEach((d) => { d.open = true; });
+$("comprimi-tutto").onclick = () => document.querySelectorAll("#albero details").forEach((d) => { d.open = false; });
+$("cerca-componimento").oninput = () => {
+  const q = norma($("cerca-componimento").value.trim());
+  const voci = document.querySelectorAll("#albero li");
+  let viste = 0;
+  voci.forEach((li) => { const si = !q || li.dataset.cerca.includes(q); li.classList.toggle("hide", !si); if (si) viste++; });
+  document.querySelectorAll("#albero details").forEach((d) => {
+    const ce = !q || d.querySelector("li:not(.hide)");
+    d.classList.toggle("hide", !ce);
+    if (q) d.open = !!ce;
+  });
+  $("conta-componimenti").textContent = q ? `${viste} di ${voci.length} componimenti` : `${voci.length} componimenti`;
+};
+
+function partenza() {
+  $("errore").textContent = ""; $("dettagli").textContent = "";
+  for (const id of ["accesso", "riprova", "locale", "dettagli-box"]) $(id).classList.add("hide");
+  avvia().catch((e) => {
+    $("errore").textContent = String(e && e.message || e);
+    $("dettaglio").textContent = "";
+    if (e && e.dettagli) { $("dettagli").textContent = e.dettagli; $("dettagli-box").classList.remove("hide"); }
+    stato(e && e.accesso ? "Serve il codice di accesso." : "Il programma non è partito.");
+    $("riprova").classList.remove("hide");
+    if (AVVIO) $("locale").classList.remove("hide");
+    if (e && e.accesso) { $("accesso").classList.remove("hide"); $("codice").focus(); }
+  });
+}
+const entra = () => {
+  const c = $("codice").value.trim(); if (!c) return;
+  token = c; try { localStorage.setItem("cs_token", c); } catch (e) {}
+  partenza();
+};
+$("b-codice").onclick = entra;
+$("codice").onkeydown = (e) => { if (e.key === "Enter") entra(); };
+$("riprova").onclick = () => partenza();
+$("locale").onclick = () => { const u = new URL(location.href); u.searchParams.set("pagina", "locale"); location.href = u.href; };
+// Un errore imprevisto dopo l'avvio si dice in basso, invece di bloccare tutto in silenzio.
+const segnala = (m) => { if (!avviato) return; $("avviso").textContent = "Qualcosa non ha funzionato: " + m + " Se si ripete, ricarica la pagina."; };
+window.addEventListener("error", (e) => segnala(e.message || "errore"));
+window.addEventListener("unhandledrejection", (e) => segnala(String(e.reason && e.reason.message || e.reason)));
+partenza();
+})();
+</script>
+</body>
+</html>

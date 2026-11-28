@@ -1,0 +1,11 @@
+# Elementi peritestuali (date in calce, numeri di sezione, dediche, epigrafi
+# e blocchi in prosa): esclusi dalla scansione metrica in quanto privi di
+# pertinenza versificatoria (Menichetti, Metrica italiana, Padova, Antenore,
+# 1993, pp. 1, 5: «la prosa non è materia metrica»).
+versione: "1.0.0"
+voci:
+  - {poesia: "0213", verso: 70, togli: "Cotici il 16 agosto 1916", tipo: data}
+  - {poesia: "0217", verso: 16, togli: "Napoli il 26 dicembre 1916", tipo: data}
+  - {poesia: "0530", verso: 1, togli: "1 -", tipo: numero_di_sezione}
+prosa:
+  - {poesia: "0149", versi: [1, 2]}

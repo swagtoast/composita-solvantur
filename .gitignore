@@ -1,0 +1,39 @@
+# Ambiente virtuale e cache Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# File di sistema e IDE
+.DS_Store
+.claude/
+
+# Corpus protetti da diritto d'autore, conteggi derivati e aree di lavoro locali
+Mengaldo/
+corpus/poesie.jsonl
+corpus/poesie_pilota.jsonl
+corpus/corpus_mengaldo.py
+corpus/README_corpus.md
+corpus/Template corpus/
+regole/frequenze_ipotesi.yaml
+regole/corpus_di_riferimento/
+regole/esclusioni_corpus.yaml
+
+# Documentazione di pianificazione, appunti genetici e materiali d'archivio locali
+DECISIONI.md
+PRINCIPI.md
+TODO.md
+Risposte domande urgenti.md
+piano/
+documenti/
+regole/proposte/
+per Ghidinelli/
+lista della spesa.md
+analisi/
+demo_ghidinelli.command
+
+# Cache locale PhonItalia (rigenerabile)
+scripts/_cache_phonitalia_wordforms.tsv

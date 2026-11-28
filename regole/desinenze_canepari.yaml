@@ -1,0 +1,171 @@
+# Regole d'accentazione per terminazione e desinenza.
+# Fonte bibliografica: Luciano Canepari, Manuale di pronuncia italiana,
+# Bologna, Zanichelli, 1999² (e Id., Dizionario di pronuncia italiana - DiPI,
+# Bologna, Zanichelli, 1999, appendice § 1.12 «Terminazioni e desinenze»).
+#
+# Escluse le terminazioni con doppia possibilità accentuale o dipendenti
+# dalla categoria morfologica.
+versione: "2026-10-09"
+fonte: "Luciano Canepari, Manuale di pronuncia italiana / DiPI, Bologna, Zanichelli, 1999, appendice § 1.12"
+regole:
+  "abile": {distanza_da_fine: 2, esempio: "lavabile"}
+  "acchio": {distanza_da_fine: 1, esempio: "sbatacchio"}
+  "acchione": {distanza_da_fine: 1, esempio: "furbacchione"}
+  "acchiotto": {distanza_da_fine: 1, esempio: "orsacchiotto"}
+  "accio": {distanza_da_fine: 1, esempio: "libraccio"}
+  "aceo": {distanza_da_fine: 2, esempio: "cartaceo"}
+  "aggine": {distanza_da_fine: 2, esempio: "testardaggine"}
+  "aggio": {distanza_da_fine: 1, esempio: "salvataggio"}
+  "aglia": {distanza_da_fine: 1, esempio: "gentaglia"}
+  "aglio": {distanza_da_fine: 1, esempio: "fermaglio"}
+  "aia": {distanza_da_fine: 1, esempio: "migliaia"}
+  "aio": {distanza_da_fine: 1, esempio: "acquaio"}
+  "aiolo": {distanza_da_fine: 1, esempio: "boscaiolo"}
+  "aneo": {distanza_da_fine: 2, esempio: "istantaneo"}
+  "antropo": {distanza_da_fine: 2, esempio: "filantropo"}
+  "ario": {distanza_da_fine: 1, esempio: "calendario"}
+  "arono": {distanza_da_fine: 2, esempio: "parlarono"}
+  "assero": {distanza_da_fine: 2, esempio: "portassero"}
+  "assimo": {distanza_da_fine: 2, esempio: "mangiassimo"}
+  "astico": {distanza_da_fine: 2, esempio: "sarcastico"}
+  "attolo": {distanza_da_fine: 2, esempio: "giocattolo"}
+  "avamo": {distanza_da_fine: 1, esempio: "contavamo"}
+  "avano": {distanza_da_fine: 2, esempio: "contavano"}
+  "avate": {distanza_da_fine: 1, esempio: "contavate"}
+  "bolo": {distanza_da_fine: 2, esempio: "discobolo"}
+  "cardio": {distanza_da_fine: 1, esempio: "pericardio"}
+  "cefalo": {distanza_da_fine: 2, esempio: "microcefalo", trascrizione: "mikroˈtʃɛfalo", corretta: "2026-10-05"}
+  "cida": {distanza_da_fine: 1, esempio: "omicida"}
+  "cidio": {distanza_da_fine: 1, esempio: "omicidio"}
+  "colo": {distanza_da_fine: 2, esempio: "agricolo"}
+  "crate": {distanza_da_fine: 2, esempio: "burocrate"}
+  "crono": {distanza_da_fine: 2, esempio: "isocrono"}
+  "dromo": {distanza_da_fine: 2, esempio: "ippodromo"}
+  "ebbero": {distanza_da_fine: 2, esempio: "farebbero"}
+  "ecchio": {distanza_da_fine: 1, esempio: "sonnecchio"}
+  "ere": {distanza_da_fine: 2, esempio: "prendere"}
+  "erono": {distanza_da_fine: 2, esempio: "poterono"}
+  "esimo": {distanza_da_fine: 2, esempio: "ventesimo"}
+  "essero": {distanza_da_fine: 2, esempio: "volessero"}
+  "essimo": {distanza_da_fine: 2, esempio: "sapessimo"}
+  "ettero": {distanza_da_fine: 2, esempio: "stettero"}
+  "etudine": {distanza_da_fine: 2, esempio: "inquietudine"}
+  "evamo": {distanza_da_fine: 1, esempio: "potevamo"}
+  "evano": {distanza_da_fine: 2, esempio: "potevano"}
+  "evate": {distanza_da_fine: 1, esempio: "potevate"}
+  "evole": {distanza_da_fine: 2, esempio: "servizievole"}
+  "evolo": {distanza_da_fine: 2, esempio: "benevolo"}
+  "fago": {distanza_da_fine: 2, esempio: "antropofago"}
+  "fero": {distanza_da_fine: 2, esempio: "fiammifero"}
+  "fice": {distanza_da_fine: 2, esempio: "artefice"}
+  "ficio": {distanza_da_fine: 1, esempio: "calzaturificio"}
+  "fico": {distanza_da_fine: 2, esempio: "prolifico"}
+  "fisi": {distanza_da_fine: 2, esempio: "ipofisi"}
+  "fito": {distanza_da_fine: 2, esempio: "tallofito", trascrizione: "talˈlɔfito", corretta: "2026-10-09"}
+  "fobo": {distanza_da_fine: 2, esempio: "idrofobo"}
+  "fono": {distanza_da_fine: 2, esempio: "telefono"}
+  "frago": {distanza_da_fine: 2, esempio: "fedifrago", trascrizione: "feˈdifrago", corretta: "2026-10-05"}
+  "fuga": {distanza_da_fine: 2, esempio: "transfuga", trascrizione: "ˈtransfuga", corretta: "2026-10-05"}
+  "fugo": {distanza_da_fine: 2, esempio: "febbrifugo", trascrizione: "febˈbrifugo", corretta: "2026-10-05"}
+  "gamo": {distanza_da_fine: 2, esempio: "bigamo", trascrizione: "ˈbigamo", corretta: "2026-10-05"}
+  "gene": {distanza_da_fine: 2, esempio: "collagene"}
+  "geno": {distanza_da_fine: 2, esempio: "lacrimogeno"}
+  "gino": {distanza_da_fine: 2, esempio: "misogino"}
+  "gonio": {distanza_da_fine: 1, esempio: "sporogonio"}
+  "gono": {distanza_da_fine: 2, esempio: "poligono"}
+  "grado": {distanza_da_fine: 2, esempio: "retrogrado"}
+  "grafo": {distanza_da_fine: 2, esempio: "autografo"}
+  "iale": {distanza_da_fine: 1, esempio: "micidiale"}
+  "iamo": {distanza_da_fine: 1, esempio: "sappiamo"}
+  "iano": {distanza_da_fine: 1, esempio: "italiano"}
+  "iate": {distanza_da_fine: 1, esempio: "possiate"}
+  "iatra": {distanza_da_fine: 1, esempio: "psichiatra"}
+  "ibile": {distanza_da_fine: 2, esempio: "discutibile"}
+  "icchio": {distanza_da_fine: 1, esempio: "canticchio"}
+  "iccio": {distanza_da_fine: 1, esempio: "rossiccio"}
+  "iciattolo": {distanza_da_fine: 2, esempio: "mostriciattolo"}
+  "ico": {distanza_da_fine: 2, esempio: "logico"}
+  "ide": {distanza_da_fine: 2, esempio: "equide"}
+  "iera": {distanza_da_fine: 1, esempio: "infermiera"}
+  "iere": {distanza_da_fine: 1, esempio: "barbiere"}
+  "iero": {distanza_da_fine: 1, esempio: "giornaliero"}
+  "ietto": {distanza_da_fine: 1, esempio: "vecchietto"}
+  "iggine": {distanza_da_fine: 2, esempio: "pioviggine"}
+  "igia": {distanza_da_fine: 1, esempio: "alterigia"}
+  "igiano": {distanza_da_fine: 1, esempio: "parmigiano"}
+  "ineo": {distanza_da_fine: 2, esempio: "femmineo"}
+  "ino": {distanza_da_fine: 1, esempio: "calzino"}
+  "iodo": {distanza_da_fine: 1, esempio: "diodo"}
+  "iolo": {distanza_da_fine: 1, esempio: "oriolo"}
+  "ione": {distanza_da_fine: 1, esempio: "ribellione"}
+  "iota": {distanza_da_fine: 1, esempio: "corfiota"}
+  "irono": {distanza_da_fine: 2, esempio: "partirono"}
+  "ismo": {distanza_da_fine: 1, esempio: "monoteismo"}
+  "issero": {distanza_da_fine: 2, esempio: "capissero"}
+  "issimo": {distanza_da_fine: 2, esempio: "altissimo"}
+  "ista": {distanza_da_fine: 1, esempio: "monoteista"}
+  "istico": {distanza_da_fine: 2, esempio: "giornalistico"}
+  "itico": {distanza_da_fine: 2, esempio: "paralitico"}
+  "itudine": {distanza_da_fine: 2, esempio: "gratitudine"}
+  "ivamo": {distanza_da_fine: 1, esempio: "salivamo"}
+  "ivano": {distanza_da_fine: 2, esempio: "salivano"}
+  "ivate": {distanza_da_fine: 1, esempio: "salivate"}
+  "izia": {distanza_da_fine: 1, esempio: "giustizia"}
+  "izio": {distanza_da_fine: 1, esempio: "avventizio"}
+  "logo": {distanza_da_fine: 2, esempio: "fonologo"}
+  "mane": {distanza_da_fine: 2, esempio: "cleptomane"}
+  "mania": {distanza_da_fine: 1, esempio: "cleptomania"}
+  "metro": {distanza_da_fine: 2, esempio: "cronometro"}
+  "nauta": {distanza_da_fine: 1, esempio: "cosmonauta"}
+  "nomo": {distanza_da_fine: 2, esempio: "astronomo"}
+  "odo": {distanza_da_fine: 2, esempio: "catodo"}
+  "ognolo": {distanza_da_fine: 2, esempio: "verdognolo"}
+  "oico": {distanza_da_fine: 1, esempio: "benzoico"}
+  "oide": {distanza_da_fine: 1, esempio: "metalloide"}
+  "oio": {distanza_da_fine: 1, esempio: "corridoio"}
+  "onimo": {distanza_da_fine: 2, esempio: "omonimo"}
+  "orio": {distanza_da_fine: 1, esempio: "laboratorio"}
+  "osio": {distanza_da_fine: 1, esempio: "glucosio"}
+  "para": {distanza_da_fine: 1, esempio: "deipara"}
+  "paro": {distanza_da_fine: 1, esempio: "oviparo"}
+  "pata": {distanza_da_fine: 1, esempio: "omeopata"}
+  "patico": {distanza_da_fine: 2, esempio: "cardiopatico"}
+  "pausa": {distanza_da_fine: 1, esempio: "menopausa"}
+  "pede": {distanza_da_fine: 2, esempio: "quadrupede"}
+  "pedico": {distanza_da_fine: 2, esempio: "enciclopedico"}
+  "plice": {distanza_da_fine: 2, esempio: "duplice"}
+  "plo": {distanza_da_fine: 2, esempio: "quadruplo"}
+  "podo": {distanza_da_fine: 2, esempio: "gasteropodo"}
+  "rai": {distanza_da_fine: 0, esempio: "dovrai", trascrizione: "doˈvrai", corretta: "2026-10-05"}
+  "rebbero": {distanza_da_fine: 2, esempio: "potrebbero"}
+  "rei": {distanza_da_fine: 0, esempio: "vorrei"}
+  "scopio": {distanza_da_fine: 1, esempio: "telescopio"}
+  "scopo": {distanza_da_fine: 2, esempio: "oroscopo"}
+  "sfero": {distanza_da_fine: 1, esempio: "emisfero"}
+  "sofo": {distanza_da_fine: 2, esempio: "filosofo"}
+  "sono": {distanza_da_fine: 2, esempio: "consono"}
+  "tecnico": {distanza_da_fine: 2, esempio: "zootecnico"}
+  "tero": {distanza_da_fine: 2, esempio: "dittero"}
+  "tesi": {distanza_da_fine: 2, esempio: "antitesi"}
+  "tipico": {distanza_da_fine: 2, esempio: "linotipico"}
+  "tipo": {distanza_da_fine: 2, esempio: "stereotipo"}
+  "tomico": {distanza_da_fine: 2, esempio: "anatomico"}
+  "tomo": {distanza_da_fine: 2, esempio: "osteotomo", trascrizione: "osteˈɔtomo", corretta: "2026-10-05"}
+  "tonico": {distanza_da_fine: 2, esempio: "vagotonico"}
+  "tono": {distanza_da_fine: 2, esempio: "baritono", trascrizione: "baˈritono", corretta: "2026-10-05"}
+  "uale": {distanza_da_fine: 1, esempio: "concorsuale"}
+  "uano": {distanza_da_fine: 1, esempio: "lituano"}
+  "ubile": {distanza_da_fine: 2, esempio: "solubile"}
+  "ucchio": {distanza_da_fine: 1, esempio: "mangiucchio"}
+  "uccio": {distanza_da_fine: 1, esempio: "calduccio"}
+  "ucolo": {distanza_da_fine: 2, esempio: "maestrucolo"}
+  "uggine": {distanza_da_fine: 2, esempio: "ruggine"}
+  "uglio": {distanza_da_fine: 1, esempio: "miscuglio"}
+  "urgico": {distanza_da_fine: 2, esempio: "chirurgico"}
+  "ussero": {distanza_da_fine: 2, esempio: "produssero"}
+  "vago": {distanza_da_fine: 2, esempio: "girovago"}
+  "vendolo": {distanza_da_fine: 2, esempio: "fruttivendolo"}
+  "voro": {distanza_da_fine: 2, esempio: "carnivoro"}
+  "zione": {distanza_da_fine: 1, esempio: "istruzione"}
+  "zoico": {distanza_da_fine: 1, esempio: "protozoico"}
+  "zoo": {distanza_da_fine: 1, esempio: "protozoo"}

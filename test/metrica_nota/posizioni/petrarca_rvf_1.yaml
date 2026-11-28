@@ -1,0 +1,10 @@
+- verso: "Voi ch'ascoltate in rime sparse il suono"
+  posizioni_effettive: 11
+  clausola: piana
+  denominazione: endecasillabo
+  fonte: "Petrarca, Rerum vulgarium fragmenta, 1, v. 1"
+  bivi_attesi:
+    - tipo: sinalefe_dialefe
+      fra: ["ch'ascoltate", "in"]
+    - tipo: sinalefe_dialefe
+      fra: ["sparse", "il"]

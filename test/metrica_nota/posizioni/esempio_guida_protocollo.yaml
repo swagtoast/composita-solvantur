@@ -1,0 +1,14 @@
+- verso: "Ascoltami, però"
+  posizioni_effettive: 6
+  clausola: tronca
+  denominazione: settenario
+  fonte: "Esempio guida (settenario tronco)"
+
+- verso: "non posso ancora dirti cosa voglio"
+  posizioni_effettive: 11
+  clausola: piana
+  denominazione: endecasillabo
+  fonte: "Esempio guida (endecasillabo piano con sinalefe)"
+  bivi_attesi:
+    - tipo: sinalefe_dialefe
+      fra: ["posso", "ancora"]

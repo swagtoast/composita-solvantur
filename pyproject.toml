@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "composita-solvantur"
+version = "1.0.0"
+description = "Composita solvantur — metricologia computazionale corpus-based a scala variabile per la poesia italiana contemporanea"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "openpyxl>=3.1",
+]
+
+[project.scripts]
+composita-solvantur = "metrica.cli:main"
+metrica = "metrica.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["metrica*"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "test"]
+testpaths = ["test"]

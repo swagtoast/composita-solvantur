@@ -1,0 +1,786 @@
+versione: "2026-11-27"
+fonte: "Aldo Menichetti, Metrica italiana. Fondamenti metrici, prosodia, rima, Padova, Antenore, 1993; Id., Prima lezione di metrica, Roma-Bari, Laterza, 2013; Paolo Giovannetti e Gianfranca Lavezzi, La metrica italiana contemporanea, Roma, Carocci, 2010"
+
+# --------------------------------------------------------------------
+# Cultismi con iato di norma nei nessi ascendenti finali in -ia
+# Menichetti, Prima lezione di metrica, 2013, cap. 3-4, p. 41;
+# Menichetti, Metrica italiana, 1993, cap. 3, pp. 189-201.
+# --------------------------------------------------------------------
+
+sineresi_dieresi_menichetti:
+  fonte: "Aldo Menichetti, Prima lezione di metrica, 2013, cap. 3-4, p. 41; Id., Metrica italiana, 1993, pp. 189-201"
+  # Queste desinenze dotte in "-ia", di origine greca, sono cultismi in cui
+  # la lettura bisillabica (iato, due posizioni) costituisce la norma attesa,
+  # a condizione che l'accento cada sulla i della desinenza («nostalgìa»,
+  # non «misèria» o «fùria»: metrica/sillabazione.py). Esclusa «-eria»,
+  # suffisso popolare romanze («osteria», «galleria»: Menichetti, Metrica
+  # italiana, 1993, pp. 189-190, 198, 201).
+  desinenze_dotte_forza_iato:
+    - algia
+    - antropia
+    - archia
+    - bolia
+    - cardia
+    - crazia
+    - fagia
+    - filia
+    - fobia
+    - fonia
+    - gamia
+    - genia
+    - gonia
+    - grafia
+    - iatria
+    - logia
+    - manzia
+    - metria
+    - nomia
+    - onimia
+    - patia
+    - pedia
+    - scopia
+    - tomia
+    - tonia
+    - urgia
+    - uria
+
+# --------------------------------------------------------------------
+# Nessi vocalici intraverbali
+# Menichetti, Metrica italiana, 1993, cap. 3, §§ 2-6, pp. 185-318.
+# --------------------------------------------------------------------
+nessi_vocalici:
+  stato: "definitivo"
+  fonte: "Menichetti, Metrica italiana, 1993, cap. 3, §§ 2-6, pp. 185-318"
+  # Due vocali forti adiacenti (a, e, o): con l'accento sulla seconda vocale
+  # («poeta», «soave») «lo iato è di rigore» (Menichetti, Metrica italiana,
+  # 1993, p. 206); negli altri casi l'oscillazione fra sineresi e iato
+  # dipende dalla sede dell'accento e dalla posizione interna o finale nel
+  # verso (pp. 243-244, 256, 267-269, 281, 287).
+  sineresi_di_vocali_forti:
+    prima_tonica:
+      anche_in_fine_di_verso: false
+      di_partenza_dentro_il_verso: true
+      motivo: "Menichetti, Metrica italiana, pp. 244 e 256: dentro il verso il nesso con la prima vocale tonica occupa di norma una sola sede («vedea», «Eolo», «aere»)"
+    atone_prima_dell_accento:
+      anche_in_fine_di_verso: true
+      motivo: "Menichetti, Metrica italiana, pp. 267-269: i nessi atoni sopportano sia la consillabazione sia lo iato; quelli prima dell'accento hanno uno statuto «relativamente instabile» («Beatrice»)"
+    atone_dopo_l_accento:
+      anche_in_fine_di_verso: false
+      di_partenza_dentro_il_verso: true
+      motivo: "Menichetti, Metrica italiana, p. 287: dentro il verso i nessi atoni finali di vocali forti hanno «costante consillabazione» («purpurea», «argenteo»); p. 281: lo stesso per i nessi postonici non finali («roteano»); p. 267: i nessi atoni sopportano sia la consillabazione sia lo iato"
+    accento_non_noto:
+      anche_in_fine_di_verso: false
+      motivo: "accento della parola non noto: la sineresi è ammessa se la seconda vocale non è tonica (Menichetti, Metrica italiana, pp. 206, 244, 267)"
+  # Due vocali deboli in uscita assoluta di verso («colu-i», «usci-i»):
+  # Menichetti, Metrica italiana, 1993, p. 243 (escluse le labiovelari
+  # qu/gu, p. 187).
+  dieresi_in_fine_di_verso:
+    finali: [ui, "ùi", "úi", ii, "ìi", "íi"]
+    non_dopo: [q, g]
+    motivo: "Menichetti, Metrica italiana, p. 243: in fine di verso il nesso con la prima vocale tonica vale due sedi («colu-i», «usci-i»)"
+  # Decalogo dell'inammissibilità della dieresi e filtri fonologico-ortografici
+  # (Menichetti, Metrica italiana, 1993, pp. 189-199, 206, 215, 238, 242-243,
+  # 342; Menichetti, Prima lezione di metrica, 2013, pp. 39-41; Serianni,
+  # Grammatica italiana, 1988, cap. I, §§ 26-30 e 75; Canepari, Manuale di
+  # pronuncia italiana, 1999, § 3.3; Rohlfs, Grammatica storica della lingua
+  # italiana. I. Fonetica, 1966, §§ 272-283): i bivi che dividerebbero nessi
+  # fonologicamente o storicamente indivisibili sono esclusi dal reticolo.
+  decalogo:
+    stato: "definitivo"
+    # «miei», «tuoi», «suoi», «buoi»: escluse le divisioni di ie/uo
+    # («mi-ei», «tu-oi», MI pp. 206, 238); ammesso «mie-i» (p. 243).
+    gruppi_indivisibili: [iei, uoi]
+    # Caso 2 (MI pp. 191-192): suffisso galloromanzo -iere/-iera/-ieri.
+    suffissi: [iere, iera, ieri]
+    # Caso 3a (MI p. 192): i da cl/gl latini dopo ch e gh («chiaro»,
+    # «ghiaccio»); caso 4 (MI p. 195): i meramente grafica dopo gl («figlio»).
+    i_non_vocale_dopo: [ch, gh, gl]
+    # Caso 5 (PL p. 40; MI pp. 193, 342; Rohlfs, §§ 272-283): dopo consonante
+    # geminata la i non tonica seguita da vocale è esito popolare toscano e
+    # non ammette mai dieresi («viag-gio», «fac-cia», «piog-gia», «dub-bio»).
+    i_atona_dopo_consonante_doppia: true
+    # Caso 7 e grafematica sincronica (PL pp. 40-41; MI pp. 195, 215, 342;
+    # Serianni, cap. I, §§ 26-30; Canepari, MaPI, § 3.3): dopo palatale
+    # c, g, sc davanti ad a, o, u la i non tonica è puro segno diacritico
+    # ortografico («gior-no», «ba-cia», «la-scia», «ra-gio-ne», «pri-gio-ne»),
+    # salvo nei latinismi di Tipo B elencati sotto; davanti a e («scïenza»,
+    # «specïe», «effigïe») il bivio resta aperto salvo i dittonghi romanzi.
+    i_diacritica_dopo_palatale: [c, g, sc]
+    vocali_dopo_palatale: [a, o, u]
+    latinismi_con_iato:
+      - regione
+      - regioni
+      - religione
+      - religioni
+      - legione
+      - legioni
+      - sociale
+      - sociali
+      - speciale
+      - speciali
+      - artificiale
+      - artificiali
+      - ufficiale
+      - ufficiali
+      - superficiale
+      - superficiali
+      - commerciale
+      - commerciali
+      - provinciale
+      - provinciali
+      - collegiale
+      - collegiali
+      - provincia
+      - audacia
+      - fiducia
+      - ferocia
+      - contumacia
+      - socio
+      - soci
+      - contagio
+      - contagi
+      - prestigio
+      - prestigi
+      - privilegio
+      - privilegi
+      - prodigio
+      - prodigi
+      - litigio
+      - litigi
+      - vestigio
+      - vestigi
+      - fastigio
+      - naufragio
+      - naufragi
+      - suffragio
+      - suffragi
+      - sacrilegio
+      - sacrilegi
+      - sortilegio
+      - sortilegi
+    # Proclisi atona interna al verso (MI pp. 242, 369; Serianni, cap. I,
+    # § 75): preposizioni articolate e aggettivi proclitici atoni in dittongo
+    # discendente non si dividono mai all'interno del verso (fermo restando
+    # S17 in clausola).
+    proclitici_indivisibili_dentro_il_verso: [dei, ai, coi, nei, sui, dai, pei, quei, bei]
+    # Caso 1 (PL p. 39; MI pp. 189-191, 206, 238): dittongo romanzo ie < ĕ
+    # tonica latina in sillaba libera («piede», «viene», «cielo», «insieme»,
+    # «fiero»), simmetrico a uo < ŏ di u_semiconsonante. Restano col bivio i
+    # latinismi («quïete», «orïente», «pïetà», «alïeno»).
+    dittongo_ie_da_e_breve:
+      - cielo
+      - cieli
+      - cieco
+      - cieca
+      - ciechi
+      - cieche
+      - piede
+      - piedi
+      - viene
+      - vieni
+      - tiene
+      - tieni
+      - pietra
+      - pietre
+      - insieme
+      - ieri
+      - pieno
+      - piena
+      - pieni
+      - piene
+      - fiero
+      - fiera
+      - fieri
+      - fiere
+      - lieto
+      - lieta
+      - lieti
+      - liete
+      - lieve
+      - lievi
+      - chiede
+      - chiedi
+      - siede
+      - siedi
+      - chiesa
+      - chiese
+      - dieci
+      - miele
+      - fiele
+      - siepe
+      - siepi
+      - tiepido
+      - tiepida
+      - tiepidi
+      - tiepide
+      - dietro
+      - ottiene
+      - sostiene
+      - ritiene
+      - appartiene
+      - avviene
+      - conviene
+      - diviene
+      - proviene
+      - sovviene
+    # Composti di «chi» («chi-un-que»), cultismi greci («glicine») e voci in
+    # cui la i finale può essere tonica («scì-a», «bugì-a», «leggì-o»).
+    eccezioni: [chiunque, glicine, glicini, scia, bugia, bugie, leggio, leggii]
+    fonte: "Menichetti, Metrica italiana, 1993, pp. 189-199, 206, 215, 238, 242-243, 342; Prima lezione di metrica, 2013, pp. 39-41; Serianni, 1988, cap. I, §§ 26-30, 75; Canepari, MaPI, 1999, § 3.3; Rohlfs, 1966, §§ 272-283"
+  # Confine morfologico interno nei numerali cardinali composti («1843» ->
+  # «mille-ottocento-quarantatré», «2001» -> «duemila-uno»): non ammette
+  # sineresi interna fra i costituenti (Serianni, Grammatica italiana, 1988,
+  # cap. VI, §§ 8-15; Menichetti, Metrica italiana, 1993, p. 206).
+  numerali_composti:
+    stato: "definitivo"
+    prefissi: [mille, mila, cento]
+    seguiti_da: [uno, undici, otto, ottanta, ottocento]
+    fonte: "Serianni, Grammatica italiana, 1988, cap. VI, §§ 8-15; Menichetti, Metrica italiana, 1993, p. 206"
+  # Sineresi poetica artificiale dei trittonghi in -aia/-aio/-oia/-oio
+  # all'interno del verso (Menichetti, Metrica italiana, 1993, pp. 187, 293-296).
+  trittongo:
+    stato: "definitivo"
+    motivo: "Menichetti, Metrica italiana, pp. 187, 293-296: la sillabazione di gioia, noia, -aia, -aio in una sillaba è «artificialmente sineretica in poesia», ammessa dalla tradizione dentro il verso"
+  # Priorità della dieresi su latinismi del tipo B rispetto alla dialefe
+  # (Menichetti, Metrica italiana, 1993, pp. 214-216, 239, 300-304).
+  latinismi_dieresi_prima_della_dialefe:
+    stato: "definitivo"
+    fonte: "Menichetti, Metrica italiana, 1993, pp. 214-216, 239, 300-304"
+    parole: [quiete, quieto, quieta, quieti, scienza, scienze, oriente, orienti, aliena, alieno, alieni, aliene, ionio, diana, diaconi, diacono, pietà, pietade, pietate, pietoso, pietosa, pietosi, pietose, religione, religioni, regione, regioni, legione, legioni, viola, viole]
+    suffissi: [zione, zioni, zion, zioso, ziosa, ziosi, ziose, ioso, iosa, iosi, iose, iente, ienti, ienza, ienze, iale, iali, uoso, uosa, uosi, uose]
+  # Indivisibilità della u semiconsonantica nelle labiovelari (qu/gu) e nel
+  # dittongo romanzo uo < ŏ tonica (Menichetti, Metrica italiana, 1993,
+  # pp. 187, 198, 206, 238-239, 243).
+  u_semiconsonante:
+    labiovelari_dopo: [q, g]
+    eccezioni: [tuo, suo, duo, contiguo, contigua, contigui, contigue, ambiguo, ambigua, ambigui, ambigue, esiguo, esigua, esigui, esigue, exiguo]
+    suffissi_con_iato: [uoso, uosa, uosi, uose, uosamente, uosità]
+    fonte: "Menichetti, Metrica italiana, 1993, pp. 187, 198, 206, 238-239, 243"
+  # Nesso discendente con prima vocale tonica nell'ultima parola del verso:
+  # vale due sedi in clausola («ma-i», «vi-a», «colu-i», «mie-i»), salvo
+  # àu ed èu («aura», «Euro»): Menichetti, Metrica italiana, 1993, pp. 103,
+  # 186, 201, 243, 308.
+  nesso_tonico_in_fine_di_verso:
+    stato: "definitivo"
+    eccezioni: [au, eu]
+    i_solo_grafica_dopo: [c, g, gl]
+    motivo: "Menichetti, Metrica italiana, pp. 103, 186, 201, 243, 308: in fine di verso il nesso con la prima vocale tonica vale due sedi («ma-i», «vi-a», «colu-i», «mie-i»), e il verso è piano o sdrucciolo"
+  # Vocale forte seguita da vocale debole tonica («pa-ù-ra», «ba-ù-le»):
+  # Menichetti, Metrica italiana, 1993, pp. 206, 302, 308.
+  iato_di_forte_e_debole_tonica:
+    stato: "definitivo"
+    motivo: "Menichetti, Metrica italiana, p. 206: con a, e, o seguite da i o u tonica «lo iato è di rigore, nella lingua come nel verso» («pa-ù-ra»); pp. 302 e 308"
+  # Iod intervocalico nelle voci popolari («gioia», «noia», «-aio»):
+  # Menichetti, Metrica italiana, 1993, pp. 194-195.
+  i_sillabica_fra_vocali:
+    stato: "definitivo"
+    motivo: "Menichetti, Metrica italiana, pp. 194-195: nelle parole popolari con la i fra due vocali (gioia, noia, Troia, -aio, -aia) la i sillabica è un'infrazione del decalogo"
+  # Due vocali deboli con la seconda tonica («ru-ì-na», «Lu-ì-gi», «di-ùr-na»):
+  # Menichetti, Metrica italiana, 1993, p. 309; Goslin, Galluzzi, Romani,
+  # PhonItalia 1.10, 2014 (per distinguere semiconsonante /j/ + /u/ tonica).
+  iato_di_due_deboli_con_la_seconda_tonica:
+    stato: "definitivo"
+    u_non_vocale_dopo: [q, g]
+    i_solo_grafica_dopo: [c, g]
+    iato_comunque: [diurno, diurna, diurni, diurne, chiunque]
+    motivo: "Menichetti, Metrica italiana, p. 309: «ruina», «pruine» senza segno, «ritenendo infimo il rischio di bisillabazione»; «diurna» ha iato"
+  # Grafemi y e j in forestierismi e grafie storiche: davanti a vocale
+  # semiconsonanti («yacht», «jeri»: Menichetti, Metrica italiana, 1993,
+  # p. 185); dopo vocale secondo elemento di dittongo («Bombay»: pp. 297,
+  # 318); dopo consonante o fra consonanti vocali piene («Mol-ly», «empj»).
+  y_e_j:
+    stato: "definitivo"
+    lettere: [y, j]
+    fonte: "Menichetti, Metrica italiana, 1993, p. 185, pp. 297 e 318"
+  # Onomatopee consonantiche con valore autonomo di battuta («Zz... Zz...»):
+  # Menichetti, Metrica italiana, 1993, p. 151.
+  battute_senza_vocali:
+    stato: "definitivo"
+    parole: [zz, zzz, zzzz]
+  # Interiezioni con h diacritica intervocalica («ahi», «ahimè», «ohimè»):
+  # Menichetti, Metrica italiana, 1993, pp. 254, 273.
+  h_muta_fra_vocali:
+    stato: "definitivo"
+    parole: [ahi, ohi, ahimè, ohimè, ahimé, ohimé]
+    motivo: "Menichetti, Metrica italiana, pp. 254, 273: «ahi» vale di norma una sede dentro il verso («ahï» con la dieresi è dei primi secoli, «saltuariamente anche più tardi»), «ahimè» e «ohimè» sono bisillabi già in Ariosto («aimè oimè bisillabi»)"
+
+# --------------------------------------------------------------------
+# Sinalefe e dialefe nella sillabazione interverbale
+# Menichetti, Prima lezione di metrica, 2013, cap. 5, pp. 57-58;
+# Menichetti, Metrica italiana, 1993, cap. 4, pp. 327-359.
+# --------------------------------------------------------------------
+sinalefe:
+  applicazione_default: sempre_se_fonicamente_possibile
+  eccezioni_dichiarate:
+    - tipo: monosillabo_favorisce_dialefe
+      parole: [o, io, tu, "è", ha, fu, "sì", se, "già", "più", "là"]
+      motivo: "Menichetti, Prima lezione di metrica, p. 57: dialefe meno infrequente in presenza di questi monosillabi"
+    - tipo: dopo_parola_tronca_o_doppia_vocale_finale
+      motivo: "Menichetti, p. 57-58: dialefe meno infrequente dopo parola tronca o terminante in due vocali"
+    - tipo: davanti_a_vocale_iniziale_tonica
+      motivo: "Menichetti, p. 58: dialefe meno infrequente davanti a vocale iniziale tonica della parola seguente"
+    - tipo: iato_nella_lingua
+      stato: "provvisorio"
+      casi:
+        - parola: da      # Menichetti, Metrica italiana, 1993, p. 338
+        - parola: chi     # pp. 337-338: «Chi è?»
+        - parola: "né"    # p. 349: «né˅ alcuna virtute»
+        - parola: su      # p. 338: «su ʔun sasso», davanti a u-
+          davanti_a: [u]
+      motivo: "Menichetti, Metrica italiana, pp. 337-338 e 349: dopo «da», «chi», «né», e fra «su» e u-, la lingua fa iato (attacco duro): la dialefe è naturale"
+    - tipo: davanti_ad_articolo_indeterminativo
+      stato: "provvisorio"
+      parole: [un, uno, una]
+      motivo: "Menichetti, Metrica italiana, pp. 348 e 355: tendenza alla dialefe davanti all'articolo indeterminativo («È˅ una donna», «sia˅ un prato»)"
+  # Forme del verbo «avere» con h etimologica muta iniziale: consentono
+  # sinalefe con la vocale finale precedente (Serianni, Grammatica italiana,
+  # 1988, cap. I, § 114; Menichetti, Metrica italiana, 1993, p. 327).
+  h_muta_iniziale: [ho, hai, ha, hanno, han]
+  # Interiezioni uscenti in h davanti a vocale: dialefe come lettura di
+  # partenza e sinalefe come alternativa (Menichetti, Metrica italiana,
+  # 1993, p. 354).
+  interiezioni_in_h:
+    stato: "provvisorio"
+    parole: [oh, ah, eh, deh, uh]
+    motivo: "Menichetti, Metrica italiana, p. 354: «Oh˅ empj» (Manzoni), la h fa propendere per l'interiezione tonica e staccata; dialefe di partenza, sinalefe come alternativa"
+  # Singola lettera alfabetica maiuscola puntata (es. «26 A.» in Palazzeschi,
+  # La passeggiata, v. 36): vale come nome autonomo e tonico della lettera,
+  # con dialefe di partenza e sinalefe come alternativa.
+  lettera_maiuscola_puntata:
+    stato: "definitivo"
+    motivo: "Serianni, Grammatica italiana, 1988, cap. I, § 9; Menichetti, Metrica italiana, 1993, p. 353: lettera alfabetica maiuscola puntata isolata, tonica e autonoma, con dialefe di partenza"
+  # Segni interpuntivi registrati nella giuntura (la pausa sintattica non
+  # impedisce la sinalefe in italiano: Menichetti, Metrica italiana, 1993,
+  # pp. 349, 352).
+  segni_di_pausa: [",", ";", ":", ".", "!", "?", "…", "—", "–", "(", ")", "[", "]"]
+
+# --------------------------------------------------------------------
+# Vocali pronunciate nella giuntura interverbale
+# Menichetti, Metrica italiana, 1993, cap. 4, § 3.3, pp. 316-317, 342.
+# --------------------------------------------------------------------
+vocali_in_giuntura:
+  stato: "provvisorio"
+  fonte: "Menichetti, Metrica italiana, 1993, cap. 4, § 3.3, pp. 316-317, 342"
+  i_atona_non_vocale_dopo: [c, g, sc, gl, ch, gh]
+  u_non_vocale_dopo: [q, g]
+  i_atona_dopo_consonante_doppia: true
+  semiconsonante_davanti_a_vocale_tonica: true
+  i_u_fra_vocali: true
+  # Davanti a vocale la i di «gli» e «ci» è diacritica e priva di realtà
+  # vocalica («Gli occhi», «ci allegrammo»): Menichetti, Metrica italiana,
+  # 1993, pp. 316-317.
+  i_solo_grafica_davanti_a_vocale: [gli, ci]
+
+# --------------------------------------------------------------------
+# Scala ordinale del costo della dialefe nelle giunture interverbali
+# Menichetti, Metrica italiana, 1993, cap. 4, §§ 4-6, pp. 340-358.
+# --------------------------------------------------------------------
+costi_di_giuntura:
+  stato: "provvisorio"
+  fonte: "Menichetti, Metrica italiana, 1993, cap. 4, §§ 4-6, pp. 340-358"
+  gradi:
+    "v v": 6     # «La sinalefe è di rigore» (p. 347)
+    "vv v": 5    # «Normalmente si ha sinalefe» (p. 354)
+    "v vv": 5    # sinalefe normale (p. 356)
+    "v v́": 4    # sinalefe normale, più dura con accento ribattuto (pp. 350-351)
+    "vv v́": 4   # dialefi attestate in Dante e Petrarca (p. 356)
+    "v́ v": 3    # dialefe naturale con attacco duro o pausa (p. 349)
+    "v́v v": 2   # «È frequente la dialefe» (p. 355)
+    "v́ v́": 1   # «Si ha quasi sempre dialefe» (p. 353)
+  fattori:
+    - tipo: pausa_dopo_vocale_tonica
+      peso: -1
+      fonte: "Menichetti, Metrica italiana, 1993, pp. 349 e 355: la dialefe è agevolata dalla pausa dopo vocale tonica; fra due atone la pausa non conta (p. 352)"
+    - tipo: iato_nella_lingua
+      peso: -1
+      fonte: "Menichetti, Metrica italiana, 1993, pp. 337-339 e 349: dove la lingua fa iato (da, chi, né, su davanti a u-) la dialefe è naturale"
+    - tipo: davanti_ad_articolo_indeterminativo
+      peso: -1
+      fonte: "Menichetti, Metrica italiana, 1993, pp. 348 e 355: tendenza alla dialefe davanti a un, uno, una"
+    - tipo: elisione_possibile
+      peso: 1
+      parole: [di, mi, ti, si, ci, vi, che, ne, lo, la]
+      fonte: "Menichetti, Metrica italiana, 1993, p. 339: le atone elidibili sopportano bene la sinalefe e ostacolano la dialefe"
+    - tipo: aferesi_possibile
+      peso: 1
+      fonte: "Menichetti, Metrica italiana, 1993, pp. 339, 350: le vocali iniziali aferetizzabili, specie i- («fu^ imposto»)"
+    - tipo: vocali_uguali_atone
+      peso: 1
+      fonte: "Menichetti, Metrica italiana, 1993, p. 340: due atone di identico timbro senza pausa «si fondono o quasi»"
+
+# --------------------------------------------------------------------
+# Scala ordinale unificata (1..6) del costo dei bivi intraverbali
+# Menichetti, Metrica italiana, 1993, cap. 3, §§ 2-6, pp. 189-309.
+# --------------------------------------------------------------------
+costi_dei_nessi:
+  stato: "provvisorio"
+  fonte: "Menichetti, Metrica italiana, 1993, cap. 3, §§ 2-6, pp. 189-309"
+  gradi:
+    dieresi_latinismo: 1              # MI pp. 214-216, 304: latinismi di Tipo B (quiete, scienza, oriente, religione, pietà, -zione...)
+    dieresi_in_fine_di_verso: 1       # MI p. 243: nesso di due deboli in clausola («colu-i», «usci-i»)
+    sineresi_protonica: 2             # MI pp. 267-270: consillabazione protonica («Beatrice», «paesaggio»)
+    iato_oscillante_vocali_forti: 2   # MI pp. 244, 256, 267, 287: scioglimento di sineresi di partenza («ve-de-a», «ar-gen-te-o»)
+    chiusura_su_iato: 3               # MI pp. 207, 243, 309: chiusura di nesso tonico finale o di iato ascendente
+    trittongo_sineretico: 4           # MI pp. 187, 293-296: «gioia», «noia», «-aia», «-aio» in una sillaba interna
+    dieresi_sfavorita: 4              # MI pp. 199-200, 306: dieresi non etimologica fuori dai latinismi di Tipo B
+    dieresi_di_eccezione: 5           # MI pp. 245-255: dieresi d'eccezione postbembescamente bandita su nesso discendente interno
+    infrazione_decalogo: 6            # MI pp. 194-195, 293: i sillabica intervocalica popolare («no-i-a», «gio-i-a»)
+  # Voci in dittongo discendente in -i il cui bisillabismo interno al verso
+  # costituisce «dieresi d'eccezione» due-trecentesca («del tutto bandita
+  # nella prassi postbembesca», Menichetti, MI, pp. 245, 254-255; fermo
+  # restando S17 in fine di verso e la dieresi grafica d'autore «colëi»).
+  # Le voci uscenti in vocale forte (mio, tuo, suo, io, dio, via, sia, due)
+  # restano invece al grado 4 (dieresi sfavorita, MI pp. 246-253).
+  parole_dieresi_di_eccezione:
+    - mai
+    - poi
+    - noi
+    - voi
+    - sei
+    - lui
+    - lei
+    - cui
+    - fui
+    - hai
+    - fai
+    - sai
+    - vai
+    - stai
+    - puoi
+    - vuoi
+    - miei
+    - tuoi
+    - suoi
+    - buoi
+    - guai
+    - assai
+    - omai
+    - ormai
+    - colui
+    - costui
+    - altrui
+    - colei
+    - costei
+    - ahi
+    - ohi
+    - ahimè
+    - ohimè
+    - ahimé
+    - ohimé
+
+# Monosillabo in uscita di verso: porta sempre l'ictus di clausola e rende
+# tronco il verso (Menichetti, Metrica italiana, 1993, pp. 101-103, 391).
+monosillabi_in_coda_di_verso:
+  tonici: true
+  fonte: "Menichetti, Metrica italiana, 1993, pp. 101-103, 391"
+
+# Computo sillabico convenzionale secondo l'uscita accentuale del verso
+# (Menichetti, Metrica italiana, 1993, pp. 100-109; Prima lezione di metrica,
+# 2013, pp. 26-29).
+denominazione_tradizionale:
+  clausola_tronca: 1
+  clausola_sdrucciola: -1
+  clausola_piana: 0
+  clausola_bisdrucciola: -2
+  clausola_trisdrucciola: -3
+
+# Proclitici privi di accento strutturale autonomo nella catena fonosintattica
+# (Menichetti, Metrica italiana, 1993, pp. 334, 336, 369-372).
+parole_senza_accento_strutturale:
+  articoli: [il, lo, la, i, gli, le, un, uno, una, l]
+  preposizioni_semplici: [di, a, da, in, con, su, per, tra, fra]
+  # Escluse le forme omografe di sostantivi o verbi ad alta frequenza
+  # (colle, collo, colla, cogli, pelle, pello, pella, pegli).
+  preposizioni_articolate:
+    - del
+    - dello
+    - della
+    - dei
+    - degli
+    - delle
+    - nel
+    - nello
+    - nella
+    - nei
+    - negli
+    - nelle
+    - al
+    - allo
+    - alla
+    - ai
+    - agli
+    - alle
+    - dal
+    - dallo
+    - dalla
+    - dai
+    - dagli
+    - dalle
+    - sul
+    - sullo
+    - sulla
+    - sui
+    - sugli
+    - sulle
+    - col
+    - coi
+    - pel
+    - pei
+  eccezioni_motivate: []
+
+# --------------------------------------------------------------------
+# Accento di frase delle parole brevi nella catena fonosintattica
+# Menichetti, Metrica italiana, 1993, cap. 4, §§ 1-2, pp. 330-336,
+# e cap. 5, pp. 369-372, 403-419.
+# --------------------------------------------------------------------
+accento_di_frase:
+  stato: "provvisorio"
+  fonte: "Menichetti, Metrica italiana, 1993, pp. 330-336, 342, 349-354, 369-372, 403-419"
+  atone:
+    pronomi_atoni: [mi, ti, si, ci, vi, ne, lo, la, li, le, gli, ce, ve]
+    congiunzioni: [e, o, ma, "né", se, che, "ché", et]
+    forme_eufoniche: [ad, ed, od]
+    negazione: [non]
+  toniche:
+    pronomi_tonici: [me, te, "sé", noi, voi, lui, lei]
+    interiezioni: [oh, ah, eh, deh, ahi, ohi, ehi]
+  # Parole ad accento di frase opzionale («promovibili» o derealizzabili
+  # secondo il contesto sintattico-ritmico: Menichetti, Metrica italiana,
+  # 1993, pp. 331-335, 369-372, 405-410).
+  opzionali:
+    verbi: ["è", ha, ho, hai, han, "à", "ò", "ài", fu, fui, fa, fai, va, vai, sa, sai, sta, sto, so, sei, son, siam, sia, sii, "può", puoi, vuoi, vuol, "dà", "dì", "dèi", vien, par]
+    avverbi: ["più", "già", "giù", "sù", qui, qua, "lì", "là", "sì", "no", mai, poi, or, pur, ben]
+    pronomi: [io, tu, chi, cui, "ciò"]
+    possessivi: [mio, mia, tuo, tua, suo, sua, miei, tuoi, suoi, mie, tue, sue]
+    numerali: [due, tre]
+    aggettivi_brevi: [quel, quei, gran, bel, bei, buon]
+  # Possessivi e pronomi soggetto in posizione posposta: assumono pieno
+  # rilievo tonico («madre mia», «dissi io»: Menichetti, Metrica italiana,
+  # 1993, pp. 403, 409, 419).
+  posposti_tonici:
+    stato: "definitivo"
+    fonte: "Menichetti, Metrica italiana, 1993, pp. 403, 409, 419"
+    parole: [mio, mia, tuo, tua, suo, sua, miei, tuoi, suoi, mie, tue, sue, io, tu]
+
+# --------------------------------------------------------------------
+# Forme proclitiche elise davanti ad apostrofo
+# Menichetti, Metrica italiana, 1993, pp. 327, 336-339.
+# --------------------------------------------------------------------
+forme_con_elisione:
+  stato: "provvisorio"
+  fonte: "Menichetti, Metrica italiana, 1993, pp. 327, 336-339"
+  parti_atone:
+    "l'": [lo, la, le]
+    "gl'": [gli]
+    "un'": [una]
+    "d'": [di]
+    "dell'": [dello, della]
+    "degl'": [degli]
+    "nell'": [nello, nella]
+    "negl'": [negli]
+    "all'": [allo, alla]
+    "agl'": [agli]
+    "dall'": [dallo, dalla]
+    "dagl'": [dagli]
+    "sull'": [sullo, sulla]
+    "sugl'": [sugli]
+    "m'": [mi]
+    "t'": [ti]
+    "s'": [si, se]
+    "c'": [ci]
+    "v'": [vi]
+    "n'": [ne]
+    "ch'": [che]
+
+# Inventario delle cellule ritmiche (piedi accentuali):
+# Menichetti, Metrica italiana, 1993, pp. 29-33, 362, 367.
+cellule_ritmiche:
+  giambo: "˘´"
+  trocheo: "´˘"
+  anfibraco: "˘´˘"
+  anapesto: "˘˘´"
+  dattilo: "´˘˘"
+  peonio_I: "´˘˘˘"
+  peonio_II: "˘´˘˘"
+  peonio_III: "˘˘´˘"
+  peonio_IV: "˘˘˘´"
+  spondeo: "´´"
+
+# --------------------------------------------------------------------
+# Sequenze di piedi ritmici (metrica/piedi.py)
+# Menichetti, Metrica italiana, 1993, pp. 31-32, 47, 132-134, 372;
+# Giovannetti-Lavezzi, La metrica italiana contemporanea, 2010, p. 244.
+# --------------------------------------------------------------------
+piedi_ritmici:
+  stato: "provvisorio"
+  fonte: "Menichetti, Metrica italiana, 1993, pp. 31-32, 47, 132-134, 372; Giovannetti-Lavezzi, 2010, p. 244"
+  ripetizioni_minime: 3
+  ripetizioni_minime_tutto_il_verso: 2
+  ripetizioni_minime_spondeo: 1
+  posizioni_incerte_nei_piedi: true
+  piedi_solo_con_accenti_noti: [spondeo]
+  anacrusi_minore_di_un_piede: true
+  # Anacrusi e catalessi atone o toniche entro la misura del piede ripetuto
+  # (es. il verso-frase pavesiano: Menichetti, Metrica italiana, 1993,
+  # p. 134; Giovannetti-Lavezzi, 2010, p. 244).
+  anacrusi_e_catalessi:
+    stato: "provvisorio"
+    accenti_ammessi: true
+  # Sostituzioni nello schema tetrapodico anapestico (peone IV interno e
+  # decurtazione giambica in 2ª-4ª sede: Menichetti, Metrica italiana,
+  # 1993, p. 134).
+  sostituzioni:
+    stato: "definitivo"
+    piedi_minimi: 3
+    anapesto:
+      - piede: peonio_IV
+        posti: interni
+        massimo: 1
+      - piede: giambo
+        posti: [2, 3, 4]
+        massimo: 2
+  # Criteri di ordinamento delle scansioni podiche concorrenti (Menichetti,
+  # Metrica italiana, 1993, p. 32).
+  ordine: [tutto_il_verso, accenti_fuori, sostituzioni, anacrusi, confini_dentro_parola, parole_a_favore]
+  parole_a_favore:
+    dattilo: sdrucciola
+    anapesto: trisillaba_tronca
+
+# --------------------------------------------------------------------
+# Reticolo delle letture in parallelo e ipotesi metriche sul testo
+# Menichetti, Metrica italiana, 1993, cap. 2, pp. 89-172;
+# Giovannetti-Lavezzi, La metrica italiana contemporanea, 2010, pp. 225-247.
+# --------------------------------------------------------------------
+reticolo:
+  stato: "provvisorio"
+  fonte: "Menichetti, Metrica italiana, 1993, pp. 89-172; Giovannetti-Lavezzi, 2010, pp. 225-247"
+  bivi_massimi: 10
+  ipotesi:
+    versi_minimi: 2
+    misura_unica: true
+    polimetria:
+      imparisillabi: [3, 5, 7, 9, 11]
+      parisillabi: [2, 4, 6, 8, 10]
+    anisosillabismo: 1
+    # Esclusione della dialefe fra due vocali atone (gradi 5-6) e dei bivi
+    # intraverbali di grado >= 5 (dieresi d'eccezione postbembesche e
+    # infrazioni del decalogo) nel ricondurre un verso a una misura sillabica
+    # (Menichetti, Metrica italiana, 1993, pp. 245-255, 347, 354;
+    # Giovannetti-Lavezzi, 2010, pp. 225-229).
+    dialefe_solo_con_vocale_tonica: true
+    costo_massimo_bivio: 4
+    # Attenuazione graduale gamma^(C - 1) del peso statistico dei versi
+    # ricondotti in funzione del costo linguistico totale C >= 1.
+    gamma_riconduzione: 0.85
+    # Clausola anti-Procruste (Giovannetti-Lavezzi, 2010, pp. 226-229): un
+    # verso già canonico in lettura di partenza (C = 0) non viene stirato con
+    # forzature di costo >= 3 verso un'ipotesi anisosillabica priva di
+    # modello canonico nella lettura d'arrivo.
+    anti_procruste_su_canonici: true
+    piedi: true
+    verso_lungo:
+      oltre: 11
+      quota_dei_piedi: 0.5
+      fondatezza_dei_piedi: 1.3
+    resistenze_tollerate:
+      quota: 0.05
+      minimo: 1
+
+# --------------------------------------------------------------------
+# Versi doppi e composti e metrica barbara (metrica/versi_doppi.py)
+# Menichetti, Metrica italiana, 1993, pp. 89-91, 128, 135-152, 165, 169,
+# 243, 358-359, 432-439; Giovannetti-Lavezzi, 2010, pp. 236-247, 279.
+# --------------------------------------------------------------------
+versi_doppi:
+  stato: "definitivo"
+  fonte: "Menichetti, Metrica italiana, 1993, pp. 89, 128, 135-152, 165, 169, 243, 358-359, 432-439; Giovannetti-Lavezzi, 2010, pp. 236-247"
+  membro_minimo: 5
+  membro_massimo: 11
+  posizioni_minime: 9
+  primo_membro_non_tronco: [5]
+  non_dopo_parole_atone: true
+  ipotesi_doppi: true
+  ipotesi_composti: true
+  metri_barbari:
+    esametro: [[7, 9], [6, 9], [5, 9]]
+    pentametro: [[7, 7], [7, 8]]
+  quota_dei_metri_barbari: 0.5
+
+# --------------------------------------------------------------------
+# Isotonia / metrica accentuale (metrica/ipotesi.py)
+# Menichetti, Metrica italiana, 1993, pp. 19-20, 96-97.
+# --------------------------------------------------------------------
+isotonia:
+  stato: "definitivo"
+  fonte: "Menichetti, Metrica italiana, 1993, pp. 19-20, 96-97"
+  accenti_minimi: 2
+  accenti_massimi: 7
+  cede_alle_misure: true
+
+# --------------------------------------------------------------------
+# Memorie metriche trans-versali e subversali (metrica/memorie.py)
+# Menichetti, Metrica italiana, 1993, pp. 13, 147-153, 412.
+# --------------------------------------------------------------------
+memorie_metriche:
+  stato: "definitivo"
+  fonte: "Menichetti, Metrica italiana, 1993, pp. 13, 147-153, 412"
+  misure: [7, 11]
+  versi_massimi: 3
+
+# --------------------------------------------------------------------
+# Gradi dell'ictus: portante, pieno, subordinato, atono (metrica/profilo.py)
+# Menichetti, Metrica italiana, 1993, pp. 369, 394-400, 404, 407.
+# --------------------------------------------------------------------
+gradi_dell_ictus:
+  stato: "definitivo"
+  fonte: "Menichetti, Metrica italiana, 1993, pp. 369, 394-400, 404, 407"
+
+notazione:
+  debole: "˘"
+  forte: "´"
+
+# --------------------------------------------------------------------
+# Profilo accentuale dei metri canonici (metrica/profilo.py)
+# Menichetti, Metrica italiana, 1993, cap. 5, pp. 394-440;
+# Giovannetti-Lavezzi, La metrica italiana contemporanea, 2010, pp. 226, 229.
+# --------------------------------------------------------------------
+profilo_accentuale:
+  stato: "provvisorio"
+  fonte: "Menichetti, Metrica italiana, 1993, pp. 394-440; Giovannetti-Lavezzi, 2010, pp. 226, 229"
+  modelli:
+    11:
+      # Appoggi portanti in 4ª e/o 6ª + 10ª (Menichetti, 1993, p. 394).
+      canonici: [[4], [6]]
+      # Profili di «verso di 11» (5ª; 3ª-8ª; 2ª-7ª; 2ª-8ª: pp. 396, 412-414).
+      distorti: [[5], [3, 8], [2, 7], [2, 8]]
+      # Schemi più frequenti nella tradizione (p. 428).
+      preferiti: [[4, 8], [6], [4, 7]]
+      # Sedi di contraccento rilevante (pp. 403-406).
+      contraccenti: [[3, 4], [6, 7], [9, 10]]
+    # Novenario (pp. 429-432)
+    9:
+      canonici: [[2, 5], [3, 5], [3, 6], [4]]
+    # Settenario (pp. 432-434)
+    7:
+      canonici: [[4], [3]]
+    # Quinario (pp. 434-435)
+    5:
+      canonici: [[1], [2]]
+      distorti: [[3]]
+    # Trisillabo e quaternario (pp. 435-436, 439-440)
+    3:
+      canonici: [[]]
+    4:
+      canonici: [[]]
+    # Decasillabo (pp. 436-437)
+    10:
+      canonici: [[3, 6], [3, 7]]
+    # Ottonario (pp. 437-438)
+    8:
+      canonici: [[3], [1, 4], [2]]
+    # Senario (pp. 438-439)
+    6:
+      canonici: [[2], [1, 3]]
+  # Catena trivocalica con monosillabo tonico intermedio (caso 27 «v v́ v»:
+  # Menichetti, Metrica italiana, 1993, p. 345).
+  catena_con_monosillabo_tonico: dialefe_prima

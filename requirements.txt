@@ -1,0 +1,11 @@
+# estrattore del corpus (corpus/corpus_mengaldo.py)
+beautifulsoup4
+lxml
+# opzionale, solo per 'corpus_mengaldo.py esporta --xlsx'
+# openpyxl
+
+# modulo di scansione base
+pyyaml
+
+# test
+pytest
