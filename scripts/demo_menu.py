@@ -93,12 +93,12 @@ def _chiedi(domanda: str) -> str:
         return "q"
 
 
-def _menu_fonti_verso(verso: str, livelli, etichetta_indietro: str = "torna al menù") -> None:
+def _menu_fonti_verso(verso: str, livelli, etichetta_indietro: str = "ritorno al menù") -> None:
     """Dopo la scansione di un singolo verso: consente di aprire i riferimenti bibliografici puntuali."""
     while True:
-        print("\nApprofondimento su questo verso:")
-        print("  r  mostra le regole e i riferimenti bibliografici applicati a questo verso")
-        print("  l  cerca una parola nei lessici o consulta il repertorio generale")
+        print("\nApprofondimenti sul verso:")
+        print("  r  regole e riferimenti bibliografici applicati al verso")
+        print("  l  ricerca lessicale e repertorio generale delle fonti")
         print(f"  m  {etichetta_indietro}")
         risposta = _chiedi("> ").lower()
         if not risposta or risposta in ("m", "n", "q", "esci"):
@@ -116,14 +116,14 @@ def _dettagli_versi(poesia: dict, livelli, peritesto, frequenze=None) -> None:
     if not versi:
         return
     while True:
-        print("\nSeleziona un verso per esaminarne letture e giunture, oppure consulta le fonti:")
+        print("\nAnalisi dei singoli versi e riferimenti bibliografici:")
         if len(versi) <= 500:
             for v in versi:
                 anteprima = v["testo"] if len(v["testo"]) <= 68 else v["testo"][:65] + "…"
                 print(f"  {v['n']:3d}. {anteprima}")
-        print("  r  regole e riferimenti bibliografici applicati a questo componimento")
-        print("  l  cerca una parola nei lessici o consulta il repertorio generale")
-        print("  m  torna indietro")
+        print("  r  regole e riferimenti bibliografici applicati al componimento")
+        print("  l  ricerca lessicale e repertorio generale delle fonti")
+        print("  m  ritorno all'elenco")
         scelta = _chiedi("> ").lower()
         if not scelta or scelta in ("m", "q", "esci"):
             return
@@ -135,17 +135,17 @@ def _dettagli_versi(poesia: dict, livelli, peritesto, frequenze=None) -> None:
             continue
         trovati = [v for v in versi if str(v.get("n")) == scelta]
         if not trovati:
-            print("Non c'è un verso con questo numero (oppure è peritesto escluso dalla scansione).")
+            print("Nessun verso corrispondente al numero indicato (oppure riga peritestuale esclusa dalla scansione).")
             continue
         for v in trovati:
             print()
             _stampa_scansione(v["testo"], *livelli)
-            _menu_fonti_verso(v["testo"], livelli, etichetta_indietro="torna ai versi del componimento")
+            _menu_fonti_verso(v["testo"], livelli, etichetta_indietro="ritorno ai versi del componimento")
 
 
 def _cerca_in_elenco(poesie: list[dict], livelli, peritesto, frequenze) -> None:
     """Ricerca per autore o titolo dentro una lista di poesie già caricate."""
-    testo = _chiedi("\nAutore o titolo da cercare (anche parziali, Invio per annullare): ")
+    testo = _chiedi("\nAutore, raccolta o titolo da ricercare (anche parziali; Invio per annullare): ")
     poeta, titolo, libero = analizza_query(testo)
     if not (poeta or titolo or libero):
         return
@@ -162,15 +162,15 @@ def _cerca_in_elenco(poesie: list[dict], livelli, peritesto, frequenze) -> None:
                 continue
             risultati.append(p)
     if not risultati:
-        print(f"Nessun componimento trovato per «{testo}».")
+        print(f"Nessun componimento individuato per «{testo}».")
         return
     if len(risultati) == 1:
         _mostra_poesia(risultati[0], livelli, peritesto, frequenze)
         return
-    print(f"\nTrovati {len(risultati)} componimenti:\n")
+    print(f"\nComponimenti individuati ({len(risultati)}):\n")
     for i, p in enumerate(risultati, 1):
         print(f"  {i:3d}. {p['poeta']} — {p['titolo']} ({p['raccolta']})")
-    print("  m  annulla")
+    print("  m  annullamento")
     scelta = _chiedi("> ").lower()
     if not scelta or scelta == "m":
         return
@@ -186,22 +186,22 @@ def _cerca_poesia(livelli, peritesto, frequenze, corpus: str) -> None:
     if not percorso.exists() and (RADICE / corpus).exists():
         percorso = RADICE / corpus
     if not percorso.exists():
-        print(f"\nIl file «{corpus}» non è presente in questa copia del programma.")
-        print("Carica un foglio .xlsx o .csv per analizzare un corpus di studio.")
+        print(f"\nIl file «{corpus}» non è disponibile in questa installazione.")
+        print("È possibile caricare un file .xlsx o .csv per analizzare un corpus di studio.")
         return
-    testo = _chiedi("\nPoeta, titolo (anche parziali, uno solo va bene): ")
+    testo = _chiedi("\nAutore o titolo da ricercare (anche parziali): ")
     poeta, titolo, libero = analizza_query(testo)
     if not (poeta or titolo or libero):
         return
     risultati = trova_poesie(str(percorso), poeta=poeta, titolo=titolo, libero=libero)
     if not risultati:
-        print(f"Nessuna poesia trovata per «{testo}».")
+        print(f"Nessun componimento individuato per «{testo}».")
         return
     if len(risultati) > 1:
-        print(f"\nTrovate {len(risultati)} poesie:\n")
+        print(f"\nComponimenti individuati ({len(risultati)}):\n")
         for i, p in enumerate(risultati, 1):
             print(f"  {i:3d}. {p['poeta']} — {p['titolo']}")
-        print("  m  torna al menù")
+        print("  m  ritorno al menù")
         scelta = _chiedi("> ").lower()
         if not scelta or scelta == "m":
             return
@@ -240,7 +240,7 @@ def _macrotesto(poesie: list[dict], livelli, peritesto, frequenze) -> None:
 
 def _file_del_corpus() -> tuple[str, bytes] | None:
     """Nome e contenuto del foglio del corpus di studio (.xlsx o .csv)."""
-    percorso = _chiedi("\nTrascina qui il file .xlsx o .csv del corpus di studio (Invio per tornare al menù): ")
+    percorso = _chiedi("\nPercorso del file .xlsx o .csv del corpus di studio (Invio per tornare al menù): ")
     percorso = percorso.strip().strip("'\"").replace("\\ ", " ")
     if not percorso:
         return None
@@ -250,7 +250,7 @@ def _file_del_corpus() -> tuple[str, bytes] | None:
         CARTELLA_DEL_FOGLIO = file.parent
         return file.name, file.read_bytes()
     except OSError as errore:
-        print(f"Non riesco a leggere il file ({errore}).")
+        print(f"Impossibile leggere il file ({errore}).")
         return None
 
 
@@ -272,7 +272,7 @@ def _versione_del_programma() -> str:
 
 def _calcola_riferimento_da_poesie(poesie: list[dict], livelli, peritesto, nome: str) -> tuple[RegoleMetriche | None, dict | None]:
     """Calcola in memoria `(frequenze, profili)` a partire da una lista di poesie."""
-    print(f"\nCalcolo le frequenze di riferimento su «{nome}» ({len(poesie)} componimenti)...")
+    print(f"\nCalcolo delle frequenze di riferimento su «{nome}» ({len(poesie)} componimenti)...")
     calcolo = CalcoloCorpusDiRiferimento(poesie, livelli, peritesto, nome)
     while not calcolo.passo(20):
         print(f"  {calcolo.fatte}/{len(poesie)} componimenti, {calcolo.n} versi", end="\r", flush=True)
@@ -310,10 +310,10 @@ def _studio_del_corpus(
 
     riferimento_interno = False
     if frequenze is None:
-        print("\nPer valutare le ipotesi serve uno sfondo statistico (corpus di riferimento):")
-        print("  u  utilizza il corpus di studio stesso come corpus di riferimento")
-        print("  r  carica un corpus di riferimento esterno (.xlsx o .yaml)")
-        print("  m  annulla")
+        print("\nPer la valutazione delle ipotesi è necessario uno sfondo statistico (corpus di riferimento):")
+        print("  u  impiego del corpus di studio come corpus di riferimento")
+        print("  r  caricamento di un corpus di riferimento esterno (.xlsx o .yaml)")
+        print("  m  annullamento")
         scelta_rif = _chiedi("> ").lower()
         if scelta_rif == "u":
             frequenze, profili_riferimento = _calcola_riferimento_da_poesie(poesie, livelli, peritesto, nome)
@@ -351,9 +351,9 @@ def _studio_del_corpus(
         for avviso in avvisi:
             print("  attenzione: " + avviso)
         if esclusi:
-            print("\nIl corpus di riferimento escluderà " + ", ".join(esclusi) + " (presenti nel corpus di sfondo):")
-            print("  s  conferma esclusione dell'autore studiato (consigliato)")
-            print("  c  usa il corpus di riferimento completo")
+            print("\nDal corpus di riferimento verranno esclusi " + ", ".join(esclusi) + " (presenti nel corpus di sfondo):")
+            print("  s  conferma dell'esclusione dell'autore studiato (opzione consigliata)")
+            print("  c  impiego del corpus di riferimento completo")
             if _chiedi("> ").lower() == "c":
                 altro = ridotto
             else:
@@ -400,19 +400,19 @@ def _corpus_nuovo(livelli, peritesto, frequenze) -> None:
     n_versi = sum(len(p["versi"]) for p in poesie)
     print(f"\nCaricati {len(poesie)} componimenti ({n_versi} versi).")
     while True:
-        print("\nScegli un componimento o un'operazione sul corpus:")
+        print("\nComponimenti e operazioni sul corpus:")
         if len(poesie) <= 600:
             for i, p in enumerate(poesie, 1):
                 print(f"  {i:3d}. {p['poeta']} — {p['titolo']} ({p['raccolta']}, {p['n_versi']} vv.)")
         else:
             for i, p in enumerate(poesie[:80], 1):
                 print(f"  {i:3d}. {p['poeta']} — {p['titolo']} ({p['raccolta']}, {p['n_versi']} vv.)")
-            print(f"  … (altri {len(poesie) - 80} componimenti: usa «c» per cercare per autore, raccolta o titolo)")
-        print("  c  cerca un componimento per autore, raccolta o titolo")
-        print("  t  analizza le raccolte nel loro ordine (ipotesi sul macrotesto)")
+            print(f"  … (altri {len(poesie) - 80} componimenti: selezionare «c» per la ricerca per autore, raccolta o titolo)")
+        print("  c  ricerca di un componimento per autore, raccolta o titolo")
+        print("  t  analisi delle raccolte nell'ordine testuale (ipotesi sul macrotesto)")
         if frequenze is None:
-            print("  u  utilizza questo corpus di studio anche come corpus di riferimento")
-        print("  m  torna al menù principale")
+            print("  u  impiego del corpus di studio anche come corpus di riferimento")
+        print("  m  ritorno al menù principale")
         scelta = _chiedi("> ").lower()
         if not scelta or scelta in ("m", "q", "esci"):
             return
@@ -421,7 +421,7 @@ def _corpus_nuovo(livelli, peritesto, frequenze) -> None:
             continue
         if scelta == "t":
             _macrotesto(poesie, livelli, peritesto, frequenze)
-            print("\n  i  torna all'elenco dei componimenti")
+            print("\n  i  ritorno all'elenco dei componimenti")
             _chiedi("> ")
             continue
         if scelta == "u" and frequenze is None:
@@ -433,14 +433,14 @@ def _corpus_nuovo(livelli, peritesto, frequenze) -> None:
         try:
             poesia = poesie[int(scelta) - 1]
         except (ValueError, IndexError):
-            print("Scelta non valida.")
+            print("Selezione non valida.")
             continue
         _mostra_poesia(poesia, livelli, peritesto, frequenze)
 
 
 def _file_del_corpus_di_riferimento() -> tuple[str, bytes] | None:
     percorso = _chiedi(
-        "\nTrascina qui il foglio del corpus di riferimento (.xlsx) o il file .yaml già calcolato (Invio per annullare): "
+        "\nPercorso del foglio del corpus di riferimento (.xlsx) o del file .yaml precalcolato (Invio per annullare): "
     )
     percorso = percorso.strip().strip("'\"").replace("\\ ", " ")
     if not percorso:
@@ -449,13 +449,13 @@ def _file_del_corpus_di_riferimento() -> tuple[str, bytes] | None:
         file = Path(percorso).expanduser()
         return str(file), file.read_bytes()
     except OSError as errore:
-        print(f"Non riesco a leggere il file ({errore}).")
+        print(f"Impossibile leggere il file ({errore}).")
         return None
 
 
 def _scegli_corpus_di_riferimento(livelli, peritesto, frequenze):
-    """Carica o calcola un corpus di riferimento personale (.xlsx/.csv/.yaml)."""
-    print("\nOra in uso: " + (descrizione(frequenze) if frequenze is not None else "nessun corpus di riferimento"))
+    """Carica o calcola un corpus di riferimento (.xlsx/.csv/.yaml)."""
+    print("\nAttualmente in uso: " + (descrizione(frequenze) if frequenze is not None else "nessun corpus di riferimento"))
     file = _file_del_corpus_di_riferimento()
     if file is None:
         return frequenze
@@ -465,41 +465,41 @@ def _scegli_corpus_di_riferimento(livelli, peritesto, frequenze):
         try:
             nuove = carica_frequenze(percorso)
         except Exception as errore:
-            print(f"Non è un file del corpus di riferimento leggibile ({errore}).")
+            print(f"File del corpus di riferimento non leggibile ({errore}).")
             return frequenze
         if not isinstance(nuove.dati, dict) or "versi" not in nuove.dati:
-            print("Non è un file del corpus di riferimento: manca l'elenco dei versi.")
+            print("File del corpus di riferimento non valido: elenco dei versi assente.")
             return frequenze
-        print("Corpus di riferimento in uso: " + descrizione(nuove))
+        print("Corpus di riferimento attivo: " + descrizione(nuove))
         return nuove
     poesie, avvisi = leggi_corpus_di_riferimento(nome, dati)
     for avviso in avvisi:
         print("  attenzione: " + avviso)
     if not poesie:
         return frequenze
-    print(f"\nCalcolo il corpus di riferimento: {len(poesie)} poesie (qualche minuto per migliaia di versi)...")
+    print(f"\nCalcolo del corpus di riferimento in corso: {len(poesie)} componimenti...")
     calcolo = CalcoloCorpusDiRiferimento(poesie, livelli, peritesto, nome)
     while not calcolo.passo(20):
-        print(f"  {calcolo.fatte}/{len(poesie)} poesie, {calcolo.n} versi", end="\r", flush=True)
+        print(f"  {calcolo.fatte}/{len(poesie)} componimenti, {calcolo.n} versi", end="\r", flush=True)
     risultato = calcolo.risultato()
     if not risultato["n_versi"]:
-        print("Nessun verso valutabile: resta il corpus di riferimento precedente.")
+        print("Nessun verso valutabile: mantenuto il corpus di riferimento precedente.")
         return frequenze
     uscita = Path(percorso).with_name(Path(nome).stem + "_corpus_di_riferimento.yaml")
     try:
         uscita.write_text(testo_yaml(risultato), encoding="utf-8")
-        print(f"\nSalvato in {uscita}: la prossima volta puoi caricare direttamente questo file .yaml.")
+        print(f"\nConteggi salvati in {uscita} (riutilizzabili direttamente nelle sessioni successive).")
     except OSError as errore:
-        print(f"\nNon riesco a salvare il file del corpus di riferimento ({errore}).")
+        print(f"\nImpossibile salvare il file del corpus di riferimento ({errore}).")
     nuove = carica_frequenze(str(uscita)) if uscita.exists() else None
     if nuove is None:
         return frequenze
-    print("Corpus di riferimento in uso: " + descrizione(nuove))
+    print("Corpus di riferimento attivo: " + descrizione(nuove))
     return nuove
 
 
 def _scandisci_verso(livelli) -> None:
-    verso = _chiedi("\nScrivi o incolla il verso da scandire (Invio per tornare al menù): ")
+    verso = _chiedi("\nVerso da sottoporre a scansione (Invio per tornare al menù): ")
     if verso and verso.lower() not in ("q", "esci"):
         print()
         _stampa_scansione(verso, *livelli)
@@ -507,17 +507,17 @@ def _scandisci_verso(livelli) -> None:
 
 
 SCELTA_INIZIALE = (
-    "Come vuoi procedere?\n"
-    "  1  lettura ravvicinata (close reading): un verso, un componimento, una raccolta\n"
-    "  2  lettura a distanza e a scala variabile (studio di un corpus .xlsx, tabelle e grafici)\n"
-    "  q  esci"
+    "Modalità di analisi:\n"
+    "  1  lettura ravvicinata (close reading): verso singolo, componimento, raccolta\n"
+    "  2  lettura a scala variabile (studio di un corpus .xlsx, tabelle e grafici)\n"
+    "  q  uscita"
 )
 
 
 def _lettura_a_distanza(livelli, peritesto, frequenze) -> bool:
     while True:
         print("\n" + "=" * 60)
-        print("Lettura a distanza: lo studio di un corpus")
+        print("Lettura a scala variabile: studio di un corpus")
         file = _file_del_corpus()
         if file is not None:
             poesie, avvisi = leggi_file(*file)
@@ -525,12 +525,12 @@ def _lettura_a_distanza(livelli, peritesto, frequenze) -> bool:
                 print("  attenzione: " + avviso)
             if poesie:
                 n_versi = sum(len(p["versi"]) for p in poesie)
-                print(f"\nLetti {len(poesie)} componimenti, {n_versi} versi.")
+                print(f"\nAcquisiti {len(poesie)} componimenti, {n_versi} versi.")
                 _studio_del_corpus(file[0], file[1], poesie, livelli, peritesto, frequenze)
         print("\nOperazione successiva:")
-        print("  a  studia un altro foglio .xlsx")
-        print("  r  passa alla lettura ravvicinata")
-        print("  q  esci")
+        print("  a  analisi di un altro foglio .xlsx")
+        print("  r  passaggio alla lettura ravvicinata")
+        print("  q  uscita")
         scelta = _chiedi("> ").lower()
         if scelta in ("q", "esci"):
             return False
@@ -548,15 +548,15 @@ def _lettura_ravvicinata(livelli, peritesto, frequenze) -> None:
         if corpus_scelto is not None:
             nome, percorso = disponibili[corpus_scelto]
             print(f"Corpus locale: {nome}")
-            print("  1  cerca una poesia nel corpus locale e mostrane la scansione")
-            print("  2  scandisci un verso scritto da te")
-            print("  3  analizza un corpus di studio (da un tuo foglio .xlsx o .csv)")
+            print("  1  ricerca e scansione di un componimento nel corpus locale")
+            print("  2  scansione di un singolo verso")
+            print("  3  analisi di un corpus di studio (file .xlsx o .csv)")
             if len(disponibili) > 1:
                 altro = "2" if corpus_scelto == "1" else "1"
-                print(f"  4  passa a «{disponibili[altro][0]}»")
-            print("  5  consulta il repertorio di regole, desinenze e lessici")
-            print("  6  carica o cambia il corpus di riferimento")
-            print("  q  esci")
+                print(f"  4  passaggio a «{disponibili[altro][0]}»")
+            print("  5  consultazione del repertorio di regole, desinenze e lessici")
+            print("  6  selezione del corpus di riferimento")
+            print("  q  uscita")
             scelta = _chiedi("> ").lower()
             if scelta == "1":
                 _cerca_poesia(livelli, peritesto, frequenze, percorso)
@@ -577,11 +577,11 @@ def _lettura_ravvicinata(livelli, peritesto, frequenze) -> None:
                 "Corpus di riferimento attivo: "
                 + (descrizione(frequenze).removeprefix("corpus di riferimento: ") if frequenze else "nessuno")
             )
-            print("  1  analizza un corpus di studio (da un tuo foglio .xlsx o .csv)")
-            print("  2  scandisci un verso scritto da te")
-            print("  3  consulta il repertorio di regole, desinenze e lessici")
-            print("  4  carica o cambia il corpus di riferimento (.xlsx o .yaml)")
-            print("  q  esci")
+            print("  1  analisi di un corpus di studio (file .xlsx o .csv)")
+            print("  2  scansione di un singolo verso")
+            print("  3  consultazione del repertorio di regole, desinenze e lessici")
+            print("  4  selezione del corpus di riferimento (.xlsx o .yaml)")
+            print("  q  uscita")
             scelta = _chiedi("> ").lower()
             if scelta == "1":
                 _corpus_nuovo(livelli, peritesto, frequenze)
@@ -599,7 +599,7 @@ def main() -> None:
     import os
 
     os.chdir(RADICE)
-    print("Carico regole e lessici (qualche secondo)...")
+    print("Caricamento di regole e lessici in corso...")
     livelli = (
         carica_regole(),
         carica_lessico_accenti(),

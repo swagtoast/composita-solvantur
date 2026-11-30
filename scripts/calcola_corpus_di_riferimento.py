@@ -34,7 +34,7 @@ from metrica.corpus_di_riferimento import CalcoloCorpusDiRiferimento, leggi_corp
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Calcola le frequenze di un corpus di riferimento scelto da te.")
+    parser = argparse.ArgumentParser(description="Calcolo delle frequenze di un corpus di riferimento (.xlsx, .csv o .jsonl).")
     parser.add_argument("corpus", help="foglio .xlsx/.csv o file .jsonl del corpus di riferimento")
     parser.add_argument("--uscita", default=None, help="file .yaml da scrivere (di solito NOME_corpus_di_riferimento.yaml)")
     args = parser.parse_args(argv)

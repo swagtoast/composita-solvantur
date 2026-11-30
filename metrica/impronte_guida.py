@@ -809,7 +809,7 @@ def spiega_poesia(
         "(ivi, pp. 245-255; Giovannetti e Lavezzi, 2010, pp. 225-229)."
     )
     scrivi("")
-    scrivi("Suggerimento: seleziona il numero di un singolo verso per vedere il dettaglio parola per parola.")
+    scrivi("Nota: la selezione del numero di un singolo verso consente di esaminare il dettaglio parola per parola.")
 
 
 def elenco_impronte(file_per_nome: dict, scrivi: Callable = _scrivi) -> None:
@@ -878,14 +878,14 @@ def sfoglia_regole(f, chiedi: Callable, scrivi: Callable = _scrivi) -> None:
         for i, (k, _v) in enumerate(sezioni, 1):
             titolo = _SEZIONI_REGOLE_INFO.get(k, (k.replace("_", " ").capitalize(), "", ""))[0]
             scrivi(f"  {i:2d}  {titolo}")
-        scrivi("   m  torna indietro")
+        scrivi("   m  ritorno al menù precedente")
         scelta = chiedi("> ").strip().lower()
         if not scelta or scelta in ("m", "q", "esci"):
             return
         try:
             k, v = sezioni[int(scelta) - 1]
         except (ValueError, IndexError):
-            scrivi("Numero non valido.")
+            scrivi("Selezione non valida.")
             continue
         titolo, fonte_def, sintesi = _SEZIONI_REGOLE_INFO.get(
             k,
@@ -944,8 +944,8 @@ def sfoglia_lessico(nome: str, f, chiedi: Callable, scrivi: Callable = _scrivi) 
         scrivi("La sillaba tonica è contata da sinistra a partire da 1.")
     while True:
         q = chiedi(
-            "Scrivi le prime lettere di una parola per cercarla"
-            + (" (o la terminazione)" if nome == "desinenze" else "")
+            "Lettere iniziali della forma da ricercare"
+            + (" (o terminazione)" if nome == "desinenze" else "")
             + ", «tutte» per le prime 50 voci, Invio per tornare indietro: "
         ).strip().lower()
         if not q or q in ("m", "q", "esci"):
@@ -964,7 +964,7 @@ def sfoglia_lessico(nome: str, f, chiedi: Callable, scrivi: Callable = _scrivi) 
         for p in trovate[:50]:
             scrivi(_riga_voce(nome, p, tab[p]))
         if len(trovate) > 50:
-            scrivi("  … digita più lettere per restringere la ricerca.")
+            scrivi("  … specificare ulteriori lettere per restringere la ricerca.")
 
 
 def dove_sta_la_parola(parola: str, file_per_nome: dict, scrivi: Callable = _scrivi) -> None:
@@ -1014,41 +1014,41 @@ def dove_sta_la_parola(parola: str, file_per_nome: dict, scrivi: Callable = _scr
         scrivi("  → L'accento di questa forma non è presente nei repertori (nei versi comparirà «?»).")
         return
     sill_str = _sillabe_con_tonica(r.sillabe, r.accento_lessicale)
-    scrivi(f"  → Il programma la legge così: {sill_str}")
+    scrivi(f"  → Sillabazione adottata: {sill_str}")
     if regole is not None:
         _, descr_fonte = _fonte_accento_parola(p, 0, [p, "parola"], r, regole, des)
     else:
         chiave_fonte = "grafico" if _tonica_da_accento_scritto(p, list(r.sillabe)) is not None else r.fonte_accento
         descr_fonte = _ETICHETTA_FONTE.get(chiave_fonte, str(chiave_fonte))
-    scrivi(f"  → L'accento viene da: {descr_fonte}.")
+    scrivi(f"  → Fonte dell'accento: {descr_fonte}.")
     if regole is not None:
         for nota in _note_fonologiche_parola(p, r, regole):
             scrivi(f"  → Regola fonologica: {nota}.")
 
 
 def menu_impronte(file_per_nome: dict, chiedi: Callable, scrivi: Callable = _scrivi) -> None:
-    """Menù interattivo per consultare i repertori di regole, desinenze e lessici o cercare una parola."""
+    """Menù interattivo per consultare i repertori di regole, desinenze e lessici o verificare una forma."""
     while True:
         scrivi("")
         elenco_impronte(file_per_nome, scrivi)
-        scrivi("  6  Cerca una singola parola nei lessici e nelle regole d'accentazione")
-        scrivi("  m  Torna al menù precedente")
+        scrivi("  6  Verifica di una singola forma nei lessici e nelle regole d'accentazione")
+        scrivi("  m  Ritorno al menù precedente")
         scelta = chiedi("> ").strip().lower()
         if not scelta or scelta in ("m", "q", "esci"):
             return
         if scelta == "6":
-            parola = chiedi("Parola da cercare (Invio per annullare): ").strip()
+            parola = chiedi("Forma da verificare (Invio per annullare): ").strip()
             if parola:
                 dove_sta_la_parola(parola, file_per_nome, scrivi)
             continue
         try:
             nome = NOMI[int(scelta) - 1]
         except (ValueError, IndexError):
-            scrivi("Scegli un numero da 1 a 6 (oppure «m» per tornare indietro).")
+            scrivi("Inserire un numero da 1 a 6 (oppure «m» per tornare al menù precedente).")
             continue
         f = file_per_nome.get(nome)
         if f is None:
-            scrivi("Questo repertorio non è caricato.")
+            scrivi("Repertorio non attivo.")
             continue
         _intestazione(nome, f, scrivi)
         if nome == "regole":

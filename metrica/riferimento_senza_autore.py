@@ -196,7 +196,7 @@ def scegli_corpus_di_riferimento(autori_del_foglio: list[str], completo: RegoleM
     profili, il corpus di riferimento completo."""
     avvisi: list[str] = []
     if profili is None:
-        return completo, [], ["mancano i profili per poesia del corpus di riferimento: uso il corpus di riferimento completo."]
+        return completo, [], ["profili per componimento del corpus di riferimento assenti: viene impiegato il corpus di riferimento completo."]
     esclusi = []
     for c in corrispondenze(autori_del_foglio, profili):
         scelto = c["nel corpus di riferimento"]
@@ -204,8 +204,8 @@ def scegli_corpus_di_riferimento(autori_del_foglio: list[str], completo: RegoleM
             scelto = scelte[c["autore"]]
         elif scelto is None and c["candidati"]:
             avvisi.append(
-                f"«{c['autore']}» potrebbe essere nel corpus di riferimento come " + " o ".join(f"«{x}»" for x in c["candidati"])
-                + ", ma la corrispondenza non è sicura: non lo escludo. Scegli l'autore se è lui."
+                f"«{c['autore']}» potrebbe corrispondere nel corpus di riferimento a " + " o ".join(f"«{x}»" for x in c["candidati"])
+                + ", ma la corrispondenza non è sicura: l'autore non è stato escluso automaticamente."
             )
         if scelto and scelto not in esclusi:
             esclusi.append(scelto)

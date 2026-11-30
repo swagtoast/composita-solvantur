@@ -289,8 +289,8 @@ def stampa_graduatoria(numeri, reticoli, regole, lessici, frequenze, quante: int
     print("Ipotesi sul testo intero (regolarità oltre il caso)")
     if frequenze is None:
         print(
-            "  (Nessun corpus di riferimento selezionato: per graduare le ipotesi carica un corpus di riferimento "
-            "oppure spunta «Utilizza il corpus di studio anche come corpus di riferimento».)"
+            "  (Nessun corpus di riferimento selezionato: per la graduatoria delle ipotesi è necessario "
+            "caricare un corpus di riferimento oppure attivare «Utilizza il corpus di studio anche come corpus di riferimento».)"
         )
         return
     print("  " + descrizione_corpus_di_riferimento(frequenze))
@@ -298,7 +298,7 @@ def stampa_graduatoria(numeri, reticoli, regole, lessici, frequenze, quante: int
     if frequenze.dati.get("generato_con") and frequenze.dati.get("generato_con") != attuali:
         print(
             "  nota: i conteggi del corpus di riferimento provengono da una versione precedente delle regole; "
-            "puoi aggiornarli ricaricando il foglio .xlsx del corpus di riferimento."
+            "è possibile aggiornarli ricalcolando il foglio .xlsx del corpus di riferimento."
         )
     valutazioni = graduatoria(reticoli, regole, frequenze)
     if not valutazioni:
@@ -477,7 +477,7 @@ def cmd_mostra_poesia(args: argparse.Namespace) -> None:
         raise SystemExit(f"nessuna poesia trovata (poeta={args.poeta!r}, titolo={args.titolo!r})")
 
     if len(risultati) > 1:
-        print(f"Trovate {len(risultati)} poesie, restringi la ricerca (o usa --id):\n")
+        print(f"Trovate {len(risultati)} poesie; specificare ulteriormente la ricerca (oppure impiegare --id):\n")
         for p in risultati:
             print(f"  {p['id']}  {p['poeta']} — {p['titolo']}")
         return

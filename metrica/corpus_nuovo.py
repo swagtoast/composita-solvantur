@@ -147,7 +147,7 @@ def leggi_file(nome: str, dati: bytes) -> tuple[list[dict], list[str]]:
         else:
             righe = righe_csv(dati)
     except (zipfile.BadZipFile, KeyError, ValueError, ET.ParseError, UnicodeDecodeError) as errore:
-        return [], [f"Non riesco a leggere il file ({errore}). Deve essere un foglio .xlsx o un .csv in UTF-8."]
+        return [], [f"Impossibile leggere il file ({errore}). È richiesto un foglio .xlsx o un file .csv in codifica UTF-8."]
     return leggi_righe(righe)
 
 
@@ -193,12 +193,12 @@ def leggi_righe(righe: list[list[str]]) -> tuple[list[dict], list[str]]:
             versi.append({"n": len(versi) + 1, "strofa": strofa, "testo": testo})
         etichetta = titolo or f"riga {numero}"
         if not versi:
-            avvisi.append(f"riga {numero}: «{etichetta}» non ha testo, lasciata fuori.")
+            avvisi.append(f"riga {numero}: «{etichetta}» priva di testo, esclusa dall'analisi.")
             continue
         if not titolo:
-            avvisi.append(f"riga {numero}: manca il componimento; la chiamo «{etichetta}».")
+            avvisi.append(f"riga {numero}: titolo del componimento assente; assegnata l'etichetta «{etichetta}».")
         if not autore:
-            avvisi.append(f"riga {numero}: «{etichetta}» non ha l'autore.")
+            avvisi.append(f"riga {numero}: «{etichetta}» priva di indicazione d'autore.")
         poesia = {
             "id": f"nuovo-{len(poesie) + 1:03d}",
             "poeta": autore or "(autore non indicato)",
@@ -215,7 +215,7 @@ def leggi_righe(righe: list[list[str]]) -> tuple[list[dict], list[str]]:
             grezzo = cella("anno").strip()
             anno = _anno(grezzo) if grezzo else None
             if grezzo and anno is None:
-                avvisi.append(f"riga {numero}: «{etichetta}» ha l'anno «{grezzo}», che non leggo; la lascio senza anno.")
+                avvisi.append(f"riga {numero}: «{etichetta}» presenta un valore non interpretabile nella colonna anno («{grezzo}»); registrata senza anno.")
             poesia["anno"] = anno
         if "redazione" in posto:
             grezzo = cella("redazione").strip()
@@ -224,7 +224,7 @@ def leggi_righe(righe: list[list[str]]) -> tuple[list[dict], list[str]]:
             poesia["sezione"] = _pulisci(cella("sezione"))
         poesie.append(poesia)
     if not poesie:
-        avvisi.append("Non ho trovato nessun componimento con del testo.")
+        avvisi.append("Nessun componimento con testo valido individuato nel file.")
     return poesie, avvisi
 
 
@@ -259,8 +259,8 @@ def macrotesti(poesie: list[dict]) -> tuple[list[tuple[tuple, list[dict]]], list
         if edizioni:
             anni = sorted({p.get("anno") for p in elenco}, key=lambda a: (a is None, a or 0))
             avvisi.append(
-                f"«{raccolta}» di {autore}: lo stesso componimento compare con anni diversi; "
-                f"la leggo come {len(anni)} edizioni separate ("
+                f"«{raccolta}» di {autore}: il medesimo componimento compare con anni diversi; "
+                f"trattata come {len(anni)} edizioni separate ("
                 + ", ".join(str(a) if a is not None else "senza anno" for a in anni) + ")."
             )
             for p in elenco:

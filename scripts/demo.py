@@ -67,11 +67,11 @@ def main() -> None:
 
     testo = " ".join(args.query).strip()
     if not testo:
-        testo = input("Poeta, titolo (anche parziali; solo uno dei due se preferisci): ").strip()
+        testo = input("Autore, titolo (anche parziali): ").strip()
 
     poeta, titolo, libero = analizza_query(testo)
     if not poeta and not titolo and not libero:
-        print("Serve almeno un poeta o un titolo (anche parziali).")
+        print("È necessario indicare almeno un autore o un titolo (anche parziali).")
         return
 
     regole = carica_regole()

@@ -108,42 +108,44 @@ body.in-lettura #finestra{height:auto;min-height:85vh}
 </head>
 <body>
 <div id="finestra">
-  <div id="barra-lettura" class="hide"><button id="indietro" title="Torna da dove sei venuto, nella stessa posizione">← Torna all'elenco</button><span id="titolo-lettura"></span></div>
+  <div id="barra-lettura" class="hide"><button id="indietro" title="Ritorno alla vista precedente nella medesima posizione">← Elenco dei componimenti</button><span id="titolo-lettura"></span></div>
   <div id="term"><div id="avvio">
     <div id="scelta">
       <div id="titolo">Composita solvantur</div>
-      <div>Come vuoi procedere?</div>
-      <button id="modo-vicino"><b>1  Lettura ravvicinata</b> (close reading)<small>un verso, un componimento o una raccolta: scansione, reticolo e riferimenti bibliografici puntuali</small></button>
-      <button id="modo-distanza"><b>2  Lettura a scala variabile</b> (scalable &amp; distant reading)<small>studio di un corpus .xlsx: grafici interattivi, tabelle CSV, test di permutazione e rimandi ai testi</small></button>
+      <div>Modalità di analisi</div>
+      <button id="modo-vicino"><b>1  Lettura ravvicinata</b> (close reading)<small>verso singolo, componimento o raccolta: scansione, reticolo prosodico e riferimenti bibliografici puntuali</small></button>
+      <button id="modo-distanza"><b>2  Lettura a scala variabile</b> (scalable &amp; distant reading)<small>analisi quantitativa di un corpus .xlsx: grafici interattivi, tabelle CSV, test di permutazione e rimandi ai testi</small></button>
     </div>
-    <div id="stato">Avvio…</div><div id="dettaglio"></div><div id="errore"></div>
+    <div id="stato">Avvio in corso…</div><div id="dettaglio"></div><div id="errore"></div>
     <details id="dettagli-box" class="hide"><summary>dettagli tecnici</summary><div id="dettagli"></div></details>
     <div id="accesso" class="hide">
-      <div>Per aprire il repository privato da remoto serve il codice di accesso (un token GitHub di sola lettura). Si chiede una volta sola, poi resta salvato in questo browser. Su <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub, Fine-grained tokens</a> crea un token con accesso in sola lettura (Contents: Read-only) al repository.</div>
-      <div>codice&gt; <input type="text" id="codice" autocomplete="off" spellcheck="false"><button id="b-codice">Entra</button></div>
+      <div>Per l'accesso remoto a un repository privato è richiesto un token GitHub in sola lettura (Contents: Read-only), generabile da <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub, Fine-grained tokens</a>. Il codice viene memorizzato esclusivamente nel browser locale.</div>
+      <div>codice&gt; <input type="text" id="codice" autocomplete="off" spellcheck="false"><button id="b-codice">Conferma</button></div>
     </div>
-    <button id="riprova" class="hide">Riprova</button><button id="locale" class="hide">Apri con la pagina salvata sul computer</button></div>
-    <div id="distanza" class="hide">Lettura a scala variabile: studio di un corpus e rimando diretto ai singoli componimenti.
+    <button id="riprova" class="hide">Nuovo tentativo</button><button id="locale" class="hide">Apertura dalla copia locale</button></div>
+    <div id="distanza" class="hide">Lettura a scala variabile: analisi quantitativa del corpus e rimando diretto ai singoli componimenti.
 
-1. Premi «Carica un corpus di studio…» qui sotto per scegliere il tuo foglio .xlsx o .csv (colonne: autore, raccolta, componimento, testo; facoltative: anno, sezione, redazione). Il file resta esclusivamente nella memoria del tuo browser.
-2. Una volta caricato il corpus, scegli lo sfondo statistico: spunta «Utilizza il corpus di studio anche come corpus di riferimento» oppure premi «Carica corpus di riferimento…» per usare un corpus esterno (.xlsx o .yaml).
-3. Premi «Studia il corpus» per generare le schede «Grafici» e «Componimenti» (un clic su qualsiasi poesia apre la lettura ravvicinata) e il pacchetto «Scarica tutto (.zip)».</div>
-    <div id="sessione" class="hide"><div id="txt"></div><div id="riga-input" class="hide"><input id="in" type="text" placeholder="Scrivi qui…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="invio" class="primario" title="Conferma il testo inserito">Conferma ↵</button><button id="annulla-input" class="secondario" title="Torna indietro">Annulla</button></div></div>
+1. «Carica un corpus di studio…» seleziona un file .xlsx o .csv contenente le colonne autore, raccolta, componimento, testo (e, ove presenti, anno, sezione, redazione). Un tracciato esemplificativo è disponibile tramite «Modello Excel (.xlsx)». I testi vengono elaborati esclusivamente nella memoria locale del browser, senza alcuna trasmissione in rete.
+2. Una volta acquisito il corpus, si definisce lo sfondo statistico attivando l'opzione «Utilizza il corpus di studio anche come corpus di riferimento» oppure selezionando un repertorio esterno tramite «Carica corpus di riferimento…» (.xlsx, .csv o .yaml).
+3. «Studia il corpus» esegue l'analisi metrica dell'intero corpus, popola le viste «Grafici» e «Componimenti» (dalle quali la selezione di un componimento o di un elemento grafico apre la relativa lettura ravvicinata) e predispone l'archivio «Scarica tutto (.zip)» con tabelle CSV, dati JSON e grafici in formato PNG e SVG.
+
+In alternativa, «Riapri studio (.json)…» consente di consultare i risultati di un'analisi già salvata senza ripetere il calcolo.</div>
+    <div id="sessione" class="hide"><div id="txt"></div><div id="riga-input" class="hide"><input id="in" type="text" placeholder="Inserire il testo…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="invio" class="primario" title="Conferma del testo inserito">Conferma ↵</button><button id="annulla-input" class="secondario" title="Ritorno alla vista precedente">Annulla</button></div></div>
   </div>
   <div id="piede">
     <div class="riga-piede">
-      <button id="carica" class="primario hide" title="Scegli un foglio .xlsx o .csv con le colonne autore, raccolta, componimento, testo">Carica un corpus di studio…</button><input type="file" id="file" accept=".xlsx,.csv" class="hide">
+      <button id="carica" class="primario hide" title="Selezione di un file .xlsx o .csv con le colonne autore, raccolta, componimento, testo">Carica un corpus di studio…</button><input type="file" id="file" accept=".xlsx,.csv" class="hide">
       <span id="nomefile"></span>
-      <button id="studia" class="primario hide" title="Analizza tutti i componimenti del corpus e prepara tabelle e grafici">Studia il corpus</button>
+      <button id="studia" class="primario hide" title="Esecuzione dell'analisi metrica su tutti i componimenti del corpus e generazione di tabelle e grafici">Studia il corpus</button>
       <span id="studio"></span>
-      <button id="modello-studio" class="secondario hide" title="Scarica il modello Excel esemplificativo per preparare un corpus">Modello Excel (.xlsx)</button>
-      <button id="carica-json" class="secondario hide" title="Riapri i risultati salvati (.json) di uno studio precedente">Riapri studio (.json)…</button><input type="file" id="file-json" accept=".json" class="hide">
-      <button id="cambia" class="secondario hide" title="Torna alla schermata iniziale di scelta della modalità">Cambia modalità</button>
+      <button id="modello-studio" class="secondario hide" title="Esportazione del tracciato Excel esemplificativo per il corpus di studio">Modello Excel (.xlsx)</button>
+      <button id="carica-json" class="secondario hide" title="Apertura dei risultati salvati (.json) di un'analisi precedente">Riapri studio (.json)…</button><input type="file" id="file-json" accept=".json" class="hide">
+      <button id="cambia" class="secondario hide" title="Ritorno alla selezione iniziale della modalità di analisi">Cambia modalità</button>
     </div>
     <div id="blocco-riferimento" class="riga-piede hide">
       <label id="lbl-studio-rif"><input type="checkbox" id="usa-studio-come-riferimento"> Utilizza il corpus di studio anche come corpus di riferimento</label>
-      <button id="corpus_di_riferimento" title="Scegli un foglio .xlsx/.csv o un file .yaml di conteggi già calcolato">Carica corpus di riferimento…</button><input type="file" id="file-corpus_di_riferimento" accept=".xlsx,.csv,.jsonl,.yaml,.yml" class="hide">
-      <button id="modello-riferimento" class="secondario hide" title="Scarica il modello Excel per il corpus di riferimento">Modello riferimento (.xlsx)</button>
+      <button id="corpus_di_riferimento" title="Selezione di un file .xlsx/.csv o di un file .yaml di conteggi precalcolati">Carica corpus di riferimento…</button><input type="file" id="file-corpus_di_riferimento" accept=".xlsx,.csv,.jsonl,.yaml,.yml" class="hide">
+      <button id="modello-riferimento" class="secondario hide" title="Esportazione del tracciato Excel per il corpus di riferimento">Modello riferimento (.xlsx)</button>
       <span id="nomecorpus_di_riferimento"></span>
     </div>
     <div><span id="avviso"></span><span id="versione"></span></div>
@@ -157,22 +159,22 @@ body.in-lettura #finestra{height:auto;min-height:85vh}
   </nav>
   <div id="vista-grafici" role="tabpanel" aria-labelledby="tab-grafici">
   <div class="comandi">
-    <label>Raggruppa per <select id="g-per"></select></label>
+    <label>Raggruppamento <select id="g-per"></select></label>
     <label id="g-amp-l" class="hide">ampiezza <input type="number" id="g-amp" value="10" min="1" max="100"> anni</label>
-    <label>Peso <select id="g-peso"><option value="versi">ogni verso conta uno</option><option value="componimenti">ogni componimento conta uno</option></select></label>
+    <label>Ponderazione <select id="g-peso"><option value="versi">ogni verso conta uno</option><option value="componimenti">ogni componimento conta uno</option></select></label>
     <label><input type="checkbox" id="g-sicuri"> solo versi sicuri</label>
     <label id="lbl-g-riferimento">Corpus di riferimento <select id="g-riferimento"><option value="ridotto">senza gli autori del foglio</option><option value="completo">completo</option></select></label>
   </div>
   <p id="g-riferimento-frase"></p>
-  <p><button id="g-zip" title="Tabelle, risultati, e per ogni grafico immagine PNG e SVG e dati CSV, con le scelte di oggi">Scarica tutto (.zip)</button> <span id="g-zip-stato"></span></p>
-  <details id="g-file"><summary>Scarica le tabelle (CSV per Excel) e i risultati (.json)</summary><div></div></details>
+  <p><button id="g-zip" title="Esportazione complessiva di tabelle CSV, risultati JSON e grafici in formato PNG e SVG">Scarica tutto (.zip)</button> <span id="g-zip-stato"></span></p>
+  <details id="g-file"><summary>Esportazione singola delle tabelle (CSV per Excel) e dei risultati (.json)</summary><div></div></details>
   <div id="schede"></div>
   </div>
   <div id="vista-componimenti" role="tabpanel" aria-labelledby="tab-componimenti" class="hide">
-    <p>Ogni componimento del corpus, per raccolta e sezione. Un clic sul titolo apre la sua lettura ravvicinata (scansione, ipotesi, bivi e riferimenti bibliografici); «← Torna all'elenco» riporta qui.</p>
+    <p>Indice dei componimenti del corpus ordinati per raccolta e sezione. La selezione di un titolo apre la relativa lettura ravvicinata (scansione, ipotesi, bivi e riferimenti bibliografici); «← Elenco dei componimenti» riporta a questa vista.</p>
     <div class="comandi">
       <button id="espandi-tutto">Espandi tutto</button><button id="comprimi-tutto">Comprimi tutto</button>
-      <label>Cerca <input type="search" id="cerca-componimento" placeholder="titolo, raccolta o sezione" autocomplete="off"></label>
+      <label>Filtro <input type="search" id="cerca-componimento" placeholder="titolo, raccolta o sezione" autocomplete="off"></label>
       <span id="conta-componimenti" class="conta"></span>
     </div>
     <div id="albero"></div>
@@ -224,8 +226,8 @@ NOME_CORPUS = ""
 
 def _file_del_corpus():
     if CORPUS_NUOVO is None:
-        print("\nUsa il pulsante «Carica un corpus di studio…» qui sotto per scegliere il tuo foglio .xlsx o .csv.")
-        print("Il file resta esclusivamente nella memoria del tuo browser.")
+        print("\nSelezionare preliminarmente un file .xlsx o .csv tramite il pulsante «Carica un corpus di studio…» in basso.")
+        print("I dati restano esclusivamente nella memoria locale del browser.")
         return None
     return NOME_CORPUS, CORPUS_NUOVO
 
@@ -257,17 +259,17 @@ def studio_prepara():
     from metrica.riferimento_senza_autore import autori_del_riferimento, corrispondenze
 
     if CORPUS_NUOVO is None:
-        return json.dumps({"errore": "Carica prima un corpus di studio (.xlsx o .csv)."})
+        return json.dumps({"errore": "Caricare preliminarmente un corpus di studio (.xlsx o .csv)."})
     if frequenze is None:
         return json.dumps({
             "errore": (
-                "Scegli prima il corpus di riferimento: spunta «Utilizza il corpus di studio anche come "
-                "corpus di riferimento» oppure premi «Carica corpus di riferimento…»."
+                "Definire preliminarmente il corpus di riferimento: attivare «Utilizza il corpus di studio anche come "
+                "corpus di riferimento» oppure selezionare «Carica corpus di riferimento…»."
             )
         })
     poesie, avvisi = leggi_file(NOME_CORPUS, CORPUS_NUOVO)
     if not poesie:
-        return json.dumps({"errore": " ".join(avvisi) or "Nel foglio non ci sono componimenti leggibili."})
+        return json.dumps({"errore": " ".join(avvisi) or "Nessun componimento leggibile nel foglio."})
     if RIFERIMENTO_INTERNO or PROFILI is None:
         return json.dumps({"corrispondenze": [], "autori": [], "interno": bool(RIFERIMENTO_INTERNO)})
     return json.dumps(
@@ -286,17 +288,17 @@ def studio_avvia(scelte_json="{}", completo=False):
     from metrica.studio_corpus import StudioInCorso
 
     if CORPUS_NUOVO is None:
-        return json.dumps({"errore": "Carica prima un corpus di studio (.xlsx o .csv)."})
+        return json.dumps({"errore": "Caricare preliminarmente un corpus di studio (.xlsx o .csv)."})
     if frequenze is None:
         return json.dumps({
             "errore": (
-                "Scegli prima il corpus di riferimento: spunta «Utilizza il corpus di studio anche come "
-                "corpus di riferimento» oppure premi «Carica corpus di riferimento…»."
+                "Definire preliminarmente il corpus di riferimento: attivare «Utilizza il corpus di studio anche come "
+                "corpus di riferimento» oppure selezionare «Carica corpus di riferimento…»."
             )
         })
     poesie, avvisi = leggi_file(NOME_CORPUS, CORPUS_NUOVO)
     if not poesie:
-        return json.dumps({"errore": " ".join(avvisi) or "Nel foglio non ci sono componimenti leggibili."})
+        return json.dumps({"errore": " ".join(avvisi) or "Nessun componimento leggibile nel foglio."})
     if RIFERIMENTO_INTERNO or PROFILI is None:
         usato, altro, esclusi, note_riferimento = frequenze, None, [], []
     else:
@@ -358,7 +360,7 @@ def carica_risultati(b64):
     try:
         RISULTATO = da_json(base64.b64decode(b64))
     except (ValueError, UnicodeDecodeError) as errore:
-        return json.dumps({"errore": f"Non riesco a leggere il file: {errore}"})
+        return json.dumps({"errore": f"Impossibile leggere il file: {errore}"})
     CONFRONTO = None
     return _opzioni_dei_grafici()
 
@@ -570,7 +572,7 @@ def sessione_poesia(n, risposte_json):
                 poesia = _poesia_numero(int(n))
                 dm._mostra_poesia(poesia, livelli, peritesto, _riferimento_della_lettura())
                 finito = True
-                print("\n[fine della lettura — usa «← Torna all'elenco» in alto, o premi Invio per rileggere]")
+                print("\n[fine della lettura — utilizzare il pulsante di ritorno in alto, oppure Invio per rileggere]")
             except Serve:
                 pass
     finally:
@@ -653,9 +655,9 @@ def corpus_di_riferimento_da_yaml(nome, testo, profili_json="", interno=False):
     try:
         nuove = carica_frequenze(percorso)
     except Exception as errore:
-        return f"Non è un file del corpus di riferimento leggibile ({errore})."
+        return f"File del corpus di riferimento non leggibile ({errore})."
     if not isinstance(nuove.dati, dict) or not nuove.dati.get("n_versi") or "versi" not in nuove.dati:
-        return "Non è un file del corpus di riferimento: manca l'elenco dei versi."
+        return "File del corpus di riferimento non valido: elenco dei versi assente."
     profili_nuovi = json.loads(profili_json) if profili_json else None
     _usa_corpus_di_riferimento(nuove, profili_nuovi, interno=interno)
     return ""
@@ -667,7 +669,7 @@ def riferimento_da_studio_inizia():
     from metrica.corpus_nuovo import leggi_file
 
     if CORPUS_NUOVO is None:
-        return json.dumps({"errore": "Carica prima un corpus di studio."})
+        return json.dumps({"errore": "Caricare preliminarmente un corpus di studio."})
     chiave = (NOME_CORPUS, hash(CORPUS_NUOVO))
     if chiave in _CACHE_RIF_STUDIO:
         testo_salvato, profili_salvati = _CACHE_RIF_STUDIO[chiave]
@@ -736,11 +738,11 @@ def _menu():
             print(f"Corpus di studio: «{NOME_CORPUS}»")
             print(f"Corpus di riferimento: {corpus_di_riferimento_in_uso()}")
         else:
-            print("Nessun corpus di studio caricato (premi «Carica un corpus di studio…» qui sotto per aprire un .xlsx).")
-        print("  1  sfoglia o analizza il corpus di studio (.xlsx)")
-        print("  2  scandisci un verso singolo scritto o incollato da te")
-        print("  3  consulta il repertorio di regole, desinenze e lessici")
-        print("  q  ricomincia")
+            print("Nessun corpus di studio caricato (selezionabile tramite «Carica un corpus di studio…» in basso).")
+        print("  1  analisi del corpus di studio (.xlsx o .csv)")
+        print("  2  scansione di un singolo verso")
+        print("  3  consultazione del repertorio di regole, desinenze e lessici")
+        print("  q  riavvio della sessione")
         scelta = dm._chiedi("> ").lower()
         if scelta == "1":
             dm._corpus_nuovo(livelli, peritesto, frequenze)
@@ -773,7 +775,7 @@ def sessione(risposte_json):
             try:
                 _menu()
                 finito = True
-                print("\n[sessione chiusa — premi Invio per ricominciare]")
+                print("\n[sessione conclusa — Invio per riavviare]")
             except Serve:
                 pass
     finally:
@@ -853,7 +855,7 @@ async function chiedi(url, { raw = false, tentativi = 3, attesa = 90000 } = {}) 
       if (r.ok || i >= tentativi || (r.status < 500 && r.status !== 429)) return r;
     } catch (e) {
       clearTimeout(t);
-      if (i >= tentativi) throw Errore("Non riesco a raggiungere GitHub: controlla la connessione a Internet e premi «Riprova».");
+      if (i >= tentativi) throw Errore("Connessione a GitHub non riuscita: verificare l'accesso alla rete e selezionare «Nuovo tentativo».");
     }
     await pausa(1000 * i * i);
   }
@@ -863,18 +865,18 @@ async function erroreDi(r, cosa) {
   const resto = r.headers.get("x-ratelimit-remaining"), reset = r.headers.get("x-ratelimit-reset");
   if ((r.status === 403 || r.status === 429) && resto === "0") {
     const ora = reset ? new Date(1000 * reset).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "un'ora";
-    return Errore(`GitHub ha bloccato per un po' gli scaricamenti (troppe aperture in poco tempo). Riprova dopo le ${ora}.`);
+    return Errore(`Limite temporaneo di richieste su GitHub raggiunto. Ripetere il tentativo dopo le ${ora}.`);
   }
-  if (r.status === 401) return Errore("Il codice di accesso non è valido o è scaduto. Incolla qui sotto un codice nuovo.", { accesso: true });
+  if (r.status === 401) return Errore("Codice di accesso non valido o scaduto. Inserire di seguito un nuovo token.", { accesso: true });
   if (r.status === 404 || r.status === 403) {
     // Il repo si vede? Se no, manca l'accesso; se sì, manca il ramo o il file.
     const repo = await chiedi(`https://api.github.com/repos/${REPO}`, { tentativi: 1 }).catch(() => null);
     if (repo && !repo.ok) return token
-      ? Errore("Il codice di accesso non apre il repo del programma (forse è scaduto o è per un altro repo). Incolla qui sotto un codice nuovo.", { accesso: true })
-      : Errore("Per aprire il programma serve il codice di accesso.", { accesso: true });
-    if (cosa === "ramo") return Errore(`Nel repo non c'è il ramo «${BRANCH}». Controlla il nome del ramo.`);
+      ? Errore("Il codice di accesso non dispone dei permessi per il repository indicato (o risulta scaduto). Inserire un nuovo token.", { accesso: true })
+      : Errore("Per l'accesso remoto al repository è richiesto il codice di autenticazione.", { accesso: true });
+    if (cosa === "ramo") return Errore(`Ramo «${BRANCH}» non presente nel repository.`);
   }
-  return Errore(`GitHub ha risposto con un errore (${r.status}) mentre scaricavo ${cosa}. Premi «Riprova»; se si ripete, il problema è su GitHub.`);
+  return Errore(`Risposta di errore da GitHub (${r.status}) durante il recupero di ${cosa}. Selezionare «Nuovo tentativo».`);
 }
 
 // L'ultimo commit del ramo: la versione da scaricare.
@@ -957,7 +959,7 @@ async function caricaPyodide() {
   if (typeof loadPyodide === "undefined") {
     const script = document.createElement("script");
     script.src = PYODIDE + "pyodide.js";
-    await new Promise((ok, ko) => { script.onload = ok; script.onerror = () => ko(Errore("Non riesco a scaricare il motore di calcolo: controlla la connessione a Internet e premi «Riprova».")); document.head.appendChild(script); });
+    await new Promise((ok, ko) => { script.onload = ok; script.onerror = () => ko(Errore("Impossibile scaricare il motore di calcolo: verificare la connessione a Internet e selezionare «Nuovo tentativo».")); document.head.appendChild(script); });
   }
   const py = await loadPyodide({ indexURL: PYODIDE });
   await py.loadPackage("pyyaml");
@@ -980,9 +982,9 @@ async function avvia() {
   let py, versione = "locale", ramoVersione = BRANCH, CON_STUDIO = true;
 
   if (usaPacchetto) {
-    stato("Avvio del motore di calcolo (solo la prima apertura richiede qualche secondo)…");
+    stato("Inizializzazione del motore di calcolo (richiede alcuni secondi alla prima apertura)…");
     py = await caricaPyodide();
-    stato("Scompatto regole e lessici incorporati…");
+    stato("Estrazione di regole e lessici incorporati…");
     py.globals.set("_PACCHETTO_GZIP_B64", nodoPacchetto.textContent.trim());
     const metaJson = py.runPython(`
 import base64, gzip, json, os
@@ -1007,22 +1009,22 @@ json.dumps(_meta)
     CON_STUDIO = meta.con_studio;
     $("versione").textContent = `Composita solvantur — versione ${versione} (applicazione autonoma)`;
   } else {
-    stato("Cerco l'ultima versione del programma…");
+    stato("Verifica della versione sul repository…");
     const commit = BASE ? { sha: "locale", data: "" } : await versioneDelRamo();
     const tutti = (AVVIO && AVVIO.file) || await elencoFile(commit.sha);
     if (await paginaDelRamo(tutti, commit)) return;
     const file = BASE ? tutti : tutti.filter((f) => SERVE(f.path));
-    if (!file.some((f) => f.path === "scripts/demo_menu.py")) throw Errore(`Nella versione ${commit.sha.slice(0, 7)} del ramo «${BRANCH}» manca il menù del programma (scripts/demo_menu.py).`);
+    if (!file.some((f) => f.path === "scripts/demo_menu.py")) throw Errore(`Nella versione ${commit.sha.slice(0, 7)} del ramo «${BRANCH}» risulta assente il modulo principale (scripts/demo_menu.py).`);
     versione = BASE ? "locale" : `${commit.sha.slice(0, 7)}${commit.data ? " del " + commit.data.split("-").reverse().join("/") : ""}`;
     $("versione").textContent = `Composita solvantur: ramo ${BRANCH}, versione ${versione}`;
     const fileTesto = file.filter((f) => !f.path.endsWith(".xlsx"));
     const fileBinari = file.filter((f) => f.path.endsWith(".xlsx"));
 
-    stato("Scarico il motore di calcolo (solo la prima volta è lento)…");
+    stato("Acquisizione del motore di calcolo (richiede alcuni secondi alla prima apertura)…");
     let testi, binari;
     [py, testi, binari] = await Promise.all([
       caricaPyodide(),
-      scaricaTutti(fileTesto, commit.sha, (n) => { if (n < fileTesto.length) $("dettaglio").textContent = `file del programma: ${n} di ${fileTesto.length}`; else $("dettaglio").textContent = ""; }),
+      scaricaTutti(fileTesto, commit.sha, (n) => { if (n < fileTesto.length) $("dettaglio").textContent = `moduli caricati: ${n} di ${fileTesto.length}`; else $("dettaglio").textContent = ""; }),
       Promise.all(fileBinari.map(async (f) => [f.path, await scaricaBinario(f, commit.sha)])),
     ]);
     if (!BASE) memoria.tieni(new Set(fileTesto.map((f) => f.sha)));
@@ -1040,12 +1042,12 @@ json.dumps(_meta)
     CON_STUDIO = fileTesto.some((f) => f.path === "metrica/grafici_corpus.py");
   }
 
-  stato("Carico regole e lessici: qualche secondo di attesa…");
+  stato("Caricamento dei repertori metrici e lessicali…");
   await pausa(60);
   try {
     py.runPython($("glue").textContent);
   } catch (e) {
-    throw Errore(`La versione ${versione} del programma non si avvia.`, { dettagli: String(e && e.message || e) });
+    throw Errore(`Avvio non riuscito per la versione ${versione} del programma.`, { dettagli: String(e && e.message || e) });
   }
   py.globals.set("VERSIONE", versione + " (" + ramoVersione + ")");
   const sessione = py.globals.get("sessione");
@@ -1060,7 +1062,7 @@ json.dumps(_meta)
     }
   }
   avviato = true;
-  stato("Pronto. Scegli con un clic come procedere.");
+  stato("Sistema pronto. Selezionare una modalità di analisi.");
   const modo = await MODO;
   $("cambia").classList.remove("hide");
   $("cambia").onclick = () => location.reload();
@@ -1134,7 +1136,7 @@ json.dumps(_meta)
 
     const primo = Math.min(...tasti);
     for (let idx = 0; idx < primo; idx++) aggiungiRiga(box, righe, idx, true);
-    const elencoVersi = (righe[primo - 1] || "").startsWith("Seleziona un verso");
+    const elencoVersi = (righe[primo - 1] || "").startsWith("Analisi dei singoli versi");
     const haTroncamento = righe.slice(Math.max(0, primo - 4), primo).some((x) => x.includes("… (altri "));
 
     for (const k of [...tasti].sort((a, b) => a - b)) {
@@ -1176,8 +1178,8 @@ json.dumps(_meta)
       r = JSON.parse(sessioneAttiva(JSON.stringify(risposte)));
     } catch (e) {
       const msg = String(e && e.message || e).trim().split("\n");
-      r = { testo: "Il programma si è fermato per un errore:\n  " + msg[msg.length - 1] +
-        "\n\nPremi Invio per ricominciare dal menù.\n", finito: true };
+      r = { testo: "Esecuzione interrotta per un errore interno:\n  " + msg[msg.length - 1] +
+        "\n\nPremere Invio per riavviare la sessione.\n", finito: true };
     }
     mostra(r.testo, !r.finito);
     campo.disabled = false;
@@ -1190,7 +1192,7 @@ json.dumps(_meta)
   let bloccato = false;
   const invia = (v) => {
     if (bloccato) return;
-    if (finito) { risposte = []; finito = false; $("txt").textContent = "Un attimo…"; setTimeout(() => { finito = disegna().finito; }, 20); return; }
+    if (finito) { risposte = []; finito = false; $("txt").textContent = "Riavvio in corso…"; setTimeout(() => { finito = disegna().finito; }, 20); return; }
     if (v.trim()) storia.push(v);
     pos = storia.length;
     risposte.push(v);
@@ -1205,13 +1207,13 @@ json.dumps(_meta)
   apriPoesia = (n, da) => {
     const voce = (ELENCO || []).find((c) => c.n === n);
     ritorno = { da, y: window.scrollY };
-    $("indietro").textContent = da === "grafici" ? "← Torna ai grafici" : "← Torna all'elenco";
+    $("indietro").textContent = da === "grafici" ? "← Grafici" : "← Elenco dei componimenti";
     $("titolo-lettura").textContent = voce ? `${voce.raccolta}${voce.sezione ? " › " + voce.sezione : ""} › ${voce.componimento}` : "";
     sessioneAttiva = (r) => py.globals.get("sessione_poesia")(n, r);
     risposte = []; storia = []; pos = 0; finito = false;
     document.body.classList.add("in-lettura");
     $("distanza").classList.add("hide"); $("barra-lettura").classList.remove("hide"); $("sessione").classList.remove("hide");
-    $("txt").textContent = "Leggo il componimento…"; rigaInput.classList.add("hide");
+    $("txt").textContent = "Analisi del componimento in corso…"; rigaInput.classList.add("hide");
     window.scrollTo(0, 0);
     setTimeout(() => { finito = disegna().finito; }, 20);
   };
@@ -1255,7 +1257,7 @@ json.dumps(_meta)
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([testo], { type: "text/yaml" }));
     a.download = nome.replace(/\.[^.]+$/, "") + "_corpus_di_riferimento.yaml";
-    a.textContent = "scarica conteggi (.yaml)";
+    a.textContent = "esporta conteggi (.yaml)";
     return a;
   };
 
@@ -1282,7 +1284,7 @@ json.dumps(_meta)
     const passo = py.globals.get("corpus_di_riferimento_passo");
     const giro = () => {
       const r = JSON.parse(passo(4));
-      $("nomecorpus_di_riferimento").textContent = `calcolo lo sfondo sul corpus di studio: ${r.fatte}/${r.totale} componimenti (${r.versi} versi)…` + avvisi;
+      $("nomecorpus_di_riferimento").textContent = `calcolo dello sfondo sul corpus di studio: ${r.fatte}/${r.totale} componimenti (${r.versi} versi)…` + avvisi;
       if (!r.finito) { setTimeout(giro, 0); return; }
       spuntaStudioRif.disabled = false; $("corpus_di_riferimento").disabled = false; $("studia").disabled = false;
       if (r.errore || !r.yaml) {
@@ -1348,7 +1350,7 @@ json.dumps(_meta)
     const passo = py.globals.get("corpus_di_riferimento_passo");
     const giro = () => {
       const r = JSON.parse(passo(4));
-      $("nomecorpus_di_riferimento").textContent = `calcolo «${f.name}»: ${r.fatte}/${r.totale} componimenti (${r.versi} versi)…` + avvisi;
+      $("nomecorpus_di_riferimento").textContent = `calcolo di «${f.name}»: ${r.fatte}/${r.totale} componimenti (${r.versi} versi)…` + avvisi;
       if (!r.finito) { setTimeout(giro, 0); return; }
       spuntaStudioRif.disabled = false; $("corpus_di_riferimento").disabled = false; $("studia").disabled = false;
       if (r.errore || !r.yaml) { $("nomecorpus_di_riferimento").textContent = (r.errore || "corpus di riferimento non calcolato") + avvisi; return; }
@@ -1382,12 +1384,12 @@ json.dumps(_meta)
         $("studio").textContent = `${c.cosa} contro il caso: ${c.fatti} di ${c.totale}` + note;
         setTimeout(() => confronto(opzioni), 0); return;
       }
-      $("studio").textContent = "studio completato: tabelle e grafici qui sotto." + note;
+      $("studio").textContent = "analisi completata: tabelle e grafici disponibili di seguito." + note;
       $("studia").disabled = false;
       $("g-riferimento").value = completo ? "completo" : "ridotto";
       mostraGrafici(opzioni);
     };
-    $("studio").textContent = "avvio lo studio…" + note;
+    $("studio").textContent = "analisi del corpus in corso…" + note;
     setTimeout(passo, 20);
   };
   $("studia").onclick = () => {
@@ -1404,18 +1406,18 @@ json.dumps(_meta)
       const elenco = c.candidati.length ? c.candidati : prep.autori;
       if (!elenco || !elenco.length) continue;
       const r = prompt(`«${c.autore}» corrisponde a uno di questi autori presenti nel corpus di riferimento?\n` +
-        elenco.map((a, i) => `${i + 1}. ${a}`).join("\n") + "\n\nScrivi il numero, oppure lascia vuoto per «nessuno».", "");
+        elenco.map((a, i) => `${i + 1}. ${a}`).join("\n") + "\n\nIndicare il numero corrispondente, oppure lasciare vuoto per «nessuno».", "");
       const k = parseInt(r, 10);
       scelte[c.autore] = (k >= 1 && k <= elenco.length) ? elenco[k - 1] : null;
     }
     ultimeScelte = scelte;
     const daEscludere = prep.corrispondenze.map((c) => c["nel corpus di riferimento"] || scelte[c.autore]).filter(Boolean);
     const completo = daEscludere.length > 0 && !confirm("Dal corpus di riferimento verranno esclusi " + [...new Set(daEscludere)].join(", ") +
-      " perché presenti nel corpus studiato.\nPremi OK per confermare (consigliato), Annulla per usare il corpus di riferimento completo.");
+      " in quanto presenti nel corpus studiato.\nConfermare con OK (scelta consigliata), oppure Annulla per impiegare il corpus di riferimento completo.");
     avviaStudio(scelte, completo);
   };
   $("g-riferimento").onchange = () => {
-    if (!CORPUS_CARICATO) { alert("Per cambiare il corpus di riferimento carica di nuovo il foglio del corpus."); return; }
+    if (!CORPUS_CARICATO) { alert("Per variare l'opzione del corpus di riferimento è necessario ricaricare il foglio del corpus di studio."); return; }
     avviaStudio(ultimeScelte, $("g-riferimento").value === "completo");
   };
   if (CON_STUDIO && modo === "distanza") $("carica-json").classList.remove("hide");
@@ -1428,7 +1430,7 @@ json.dumps(_meta)
     if (opzioni.errore) { $("studio").textContent = opzioni.errore; return; }
     NOME_RISULTATI = f.name.replace(/^studio_/, "").replace(/_analisi_\d{4}-\d{2}-\d{2}\.json$/, "").replace(/\.json$/, "");
     $("lbl-g-riferimento").classList.add("hide");
-    $("studio").textContent = "risultati caricati da «" + f.name + "»: grafici qui sotto.";
+    $("studio").textContent = "risultati acquisiti da «" + f.name + "»: grafici disponibili di seguito.";
     mostraGrafici(opzioni);
   };
   GRAFICI_PY = py;
@@ -1747,8 +1749,8 @@ async function scaricaTutto() {
   bottone.disabled = true;
   try {
     // I confronti contro il caso finiscono prima, perché le immagini li contengano.
-    while (confrontoAttivo || codaConfronti.length) { st.textContent = "aspetto che finiscano i confronti contro il caso…"; await new Promise((ok) => setTimeout(ok, 300)); }
-    st.textContent = "preparo il file .zip…";
+    while (confrontoAttivo || codaConfronti.length) { st.textContent = "completamento dei test di permutazione in corso…"; await new Promise((ok) => setTimeout(ok, 300)); }
+    st.textContent = "generazione dell'archivio .zip in corso…";
     const enc = new TextEncoder(), base = `studio_${nomeBase()}_${oggi()}`, file = [];
     const esito = JSON.parse(GRAFICI_PY.globals.get("studio_file")(oggi(), nomeBase()));
     esito.file.forEach(([nome, b64]) => file.push([`${base}/tabelle/${nome}`, daB64(b64)]));
@@ -1782,9 +1784,9 @@ async function scaricaTutto() {
     ].join("\r\n");
     file.unshift([`${base}/LEGGIMI.txt`, enc.encode(leggimi)]);
     salvaFile(base + ".zip", creaZip(file));
-    st.textContent = `fatto: ${base}.zip (${file.length} file).`;
+    st.textContent = `archivio generato: ${base}.zip (${file.length} file).`;
   } catch (e) {
-    st.textContent = "Il file .zip non è riuscito: " + (e && e.message || e);
+    st.textContent = "Generazione dell'archivio .zip non riuscita: " + (e && e.message || e);
   } finally { bottone.disabled = false; }
 }
 $("g-zip").onclick = scaricaTutto;
@@ -1832,7 +1834,7 @@ function disegnaScheda(scheda, ricalcola = true) {
   const disegno = scheda.querySelector(".disegno");
   disegno.innerHTML = svg;
   disegno.onclick = (e) => { const t = e.target.closest("[data-poesia]"); if (t && apriPoesia) apriPoesia(parseInt(t.getAttribute("data-poesia"), 10), "grafici"); };
-  scheda.querySelector(".rimandi").textContent = svg.includes("data-poesia=") ? "Un clic su una poesia del grafico apre la sua lettura ravvicinata." : "";
+  scheda.querySelector(".rimandi").textContent = svg.includes("data-poesia=") ? "La selezione di un componimento nel grafico apre la relativa lettura ravvicinata." : "";
   const tab = scheda.querySelector("table");
   tab.innerHTML = "<tr>" + d.colonne.map((c) => `<th>${esc(c)}</th>`).join("") + "</tr>" +
     d.righe.slice(0, 400).map((r) => "<tr>" + r.map((v) => `<td>${typeof v === "number" ? virgola(v, Number.isInteger(v) ? 0 : 2) : esc(v ?? "")}</td>`).join("") + "</tr>").join("") +
@@ -1973,7 +1975,7 @@ function partenza() {
     $("errore").textContent = String(e && e.message || e);
     $("dettaglio").textContent = "";
     if (e && e.dettagli) { $("dettagli").textContent = e.dettagli; $("dettagli-box").classList.remove("hide"); }
-    stato(e && e.accesso ? "Serve il codice di accesso." : "Il programma non è partito.");
+    stato(e && e.accesso ? "Codice di autenticazione richiesto." : "Avvio del programma non riuscito.");
     $("riprova").classList.remove("hide");
     if (AVVIO) $("locale").classList.remove("hide");
     if (e && e.accesso) { $("accesso").classList.remove("hide"); $("codice").focus(); }
@@ -1988,8 +1990,7 @@ $("b-codice").onclick = entra;
 $("codice").onkeydown = (e) => { if (e.key === "Enter") entra(); };
 $("riprova").onclick = () => partenza();
 $("locale").onclick = () => { const u = new URL(location.href); u.searchParams.set("pagina", "locale"); location.href = u.href; };
-// Un errore imprevisto dopo l'avvio si dice in basso, invece di bloccare tutto in silenzio.
-const segnala = (m) => { if (!avviato) return; $("avviso").textContent = "Qualcosa non ha funzionato: " + m + " Se si ripete, ricarica la pagina."; };
+const segnala = (m) => { if (!avviato) return; $("avviso").textContent = "Si è verificato un errore imprevisto: " + m + " In caso di persistenza, ricaricare la pagina."; };
 window.addEventListener("error", (e) => segnala(e.message || "errore"));
 window.addEventListener("unhandledrejection", (e) => segnala(String(e.reason && e.reason.message || e.reason)));
 partenza();

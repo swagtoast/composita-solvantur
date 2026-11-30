@@ -2,17 +2,17 @@
 
 Strumento di analisi metrica assistita e di metricologia computazionale *corpus-based* a scala variabile (*close reading* e *scalable reading*) per la poesia italiana contemporanea, in omaggio a Franco Fortini (*Composita solvantur*, 1994) e fondato sul quadro teorico di Aldo Menichetti (*Metrica italiana*, Padova, Antenore, 1993).
 
-## Uso rapido con doppio clic (Windows e macOS, senza terminale)
+## Avvio immediato (Windows e macOS, senza terminale)
 
-1. Apri con un **doppio clic** il file `Composita Solvantur.html` in qualsiasi browser moderno (Safari, Chrome, Edge, Firefox). Non serve installare Python, né usare il terminale, né inserire codici di accesso.
-2. Scegli con un clic:
-   - **Lettura ravvicinata** (*close reading*): scandisci un verso singolo o carica un corpus di studio `.xlsx` per sfogliarne i componimenti e le raccolte (con distinzione cromatica fra testo versale e apparato prosodico, clic diretto su ogni verso per esaminarne bivi, giunture e gradi dell'ictus, e dossier bibliografico puntuale delle regole e dei lessici applicati);
-   - **Lettura a scala variabile** (*scalable & distant reading*): carica un corpus di studio `.xlsx`, scegli se utilizzare il corpus di studio stesso anche come corpus di riferimento oppure caricare un corpus di riferimento esterno (`.xlsx` o `.yaml`), avvia **Studia il corpus** ed esplora grafici interattivi, tabelle CSV per Excel, test di permutazione e albero dei componimenti con rimando diretto alla lettura ravvicinata.
-3. I modelli pronti da compilare in Excel o LibreOffice sono scaricabili direttamente dai pulsanti in basso nell'applicazione oppure disponibili nella cartella `corpus/`:
-   - `corpus/modello_corpus_di_studio.xlsx`: modello per il corpus poetico da studiare (`autore`, `raccolta`, `sezione`, `componimento`, `testo`, `anno`, `redazione`);
-   - `corpus/modello_corpus_di_riferimento.xlsx`: modello per calcolare un proprio corpus di riferimento (sfondo statistico delle frequenze).
+1. Aprire il file `Composita Solvantur.html` in un browser moderno (Safari, Chrome, Edge, Firefox). Non è richiesta alcuna installazione di Python, uso del terminale o autenticazione.
+2. Selezionare la modalità di analisi:
+   - **Lettura ravvicinata** (*close reading*): scansione di un verso singolo oppure acquisizione di un corpus di studio `.xlsx` per consultare i componimenti e le raccolte (con distinzione cromatica fra testo versale e apparato prosodico, selezione diretta di ogni verso per esaminarne bivi, giunture e gradi dell'ictus, e dossier bibliografico puntuale delle regole e dei lessici applicati);
+   - **Lettura a scala variabile** (*scalable & distant reading*): caricamento di un corpus di studio `.xlsx`, definizione dello sfondo statistico (attivando **«Utilizza il corpus di studio anche come corpus di riferimento»** oppure caricando un corpus di riferimento esterno `.xlsx` o `.yaml`), esecuzione di **«Studia il corpus»** ed esplorazione di grafici interattivi, tabelle CSV per Excel, test di permutazione e indice dei componimenti con rimando diretto alla lettura ravvicinata.
+3. I tracciati esemplificativi compilabili in Excel o LibreOffice sono esportabili direttamente dall'interfaccia oppure reperibili nella cartella `corpus/`:
+   - `corpus/modello_corpus_di_studio.xlsx`: tracciato per il corpus poetico di studio (`autore`, `raccolta`, `sezione`, `componimento`, `testo`, `anno`, `redazione`);
+   - `corpus/modello_corpus_di_riferimento.xlsx`: tracciato per il calcolo di un corpus di riferimento (sfondo statistico delle frequenze).
 
-I testi caricati nell'interfaccia restano interamente nella memoria locale del browser e non vengono mai trasmessi in rete.
+I testi caricati nell'interfaccia vengono elaborati interamente nella memoria locale del browser, senza alcuna trasmissione in rete.
 
 ## Uso da terminale e sviluppo (opzionale)
 
