@@ -1,6 +1,6 @@
 # Composita solvantur
 
-Strumento di analisi metrica assistita e di metricologia computazionale *corpus-based* a scala variabile (*close reading* e *scalable reading*) per la poesia italiana contemporanea, in omaggio a Franco Fortini (*Composita solvantur*, 1994) e fondato sul quadro teorico di Aldo Menichetti (*Metrica italiana*, Padova, Antenore, 1993).
+Strumento di analisi metrica assistita e di metricologia computazionale *corpus-based* a scala variabile (*close reading* e *scalable reading*) per la poesia italiana contemporanea.
 
 ## Avvio immediato (Windows e macOS, senza terminale)
 
