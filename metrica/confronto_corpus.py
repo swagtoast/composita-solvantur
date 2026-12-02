@@ -23,21 +23,19 @@ from __future__ import annotations
 
 import random
 
-from metrica.somme_corpus import SICURO, Voce, _componimento, normalizza, raggruppa, voci
+from metrica.somme_corpus import SICURO, Voce, _componimento, _famiglia_inclusa, normalizza, raggruppa, voci
 
 SEME = 20261201
 RIMESCOLAMENTI_TERMINALE = 10_000
 RIMESCOLAMENTI_PAGINA = 2_000
 MINIMO_COMPONIMENTI = 5
 
-# Le famiglie confrontate per default nei file dello studio.
+# Le famiglie generali confrontate per default (prive di vincoli su singole misure).
 FAMIGLIE = (
     "misure",
+    "misure: fasce",
     "misure: insiemi",
-    "ictus: endecasillabo",
-    "endecasillabi: classe del profilo",
-    "endecasillabi: tipo",
-    "piedi",
+    "densità accentuale",
     "figure metriche ogni 100 versi",
     "uscite del verso",
 )
@@ -148,7 +146,7 @@ def confronta_a_passi(
     la tabella."""
     tutte = [normalizza(r) for r in studio["versi"]]
     righe = [r for r in tutte if r["affidabilità"] == SICURO] if solo_sicuri else tutte
-    elenco = [v for v in voci(tutte) if v.famiglia in famiglie]
+    elenco = [v for v in voci(tutte) if _famiglia_inclusa(v.famiglia, famiglie)]
     if not elenco or per in ("componimento", "tutto il corpus"):
         yield []
         return
@@ -378,7 +376,7 @@ def andamento_a_passi(studio: dict, famiglie=FAMIGLIE, solo_sicuri: bool = False
     tutte = [normalizza(r) for r in studio["versi"]]
     righe = [r for r in tutte if r["affidabilità"] == SICURO] if solo_sicuri else tutte
     righe = [r for r in righe if r.get("anno") is not None]
-    elenco = [v for v in voci(tutte) if v.famiglia in famiglie]
+    elenco = [v for v in voci(tutte) if _famiglia_inclusa(v.famiglia, famiglie)]
     if not righe or not elenco:
         yield []
         return
@@ -451,16 +449,17 @@ def file_dei_confronti(
     peso: str = "versi",
     solo_sicuri: bool = False,
     ampiezza: int = 10,
+    famiglie=FAMIGLIE,
 ) -> list[tuple[str, bytes]]:
     """I CSV del confronto fra i gruppi del raggruppamento e, se il foglio
     ha l'anno, dell'andamento nel tempo."""
     from metrica.studio_corpus import in_csv, nome_file
 
     file = []
-    confronti = confronta(studio, per, peso=peso, solo_sicuri=solo_sicuri, rimescolamenti=rimescolamenti, ampiezza=ampiezza)
+    confronti = confronta(studio, per, famiglie=famiglie, peso=peso, solo_sicuri=solo_sicuri, rimescolamenti=rimescolamenti, ampiezza=ampiezza)
     if confronti:
         file.append((nome_file(nome_del_foglio, f"confronto-per-{'-'.join(per.split())}", data), in_csv(confronti, COLONNE_CONFRONTI)))
-    nel_tempo = andamento(studio, solo_sicuri=solo_sicuri, rimescolamenti=rimescolamenti)
+    nel_tempo = andamento(studio, famiglie=famiglie, solo_sicuri=solo_sicuri, rimescolamenti=rimescolamenti)
     if nel_tempo:
         file.append((nome_file(nome_del_foglio, "andamento-nel-tempo", data), in_csv(nel_tempo, COLONNE_ANDAMENTO)))
     return file

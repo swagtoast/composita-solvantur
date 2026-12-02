@@ -128,11 +128,9 @@ COLONNE_COMPONIMENTI = (
     "versi che la sostengono in partenza",
     "versi ricondotti",
     "versi che resistono",
-    "misura di base",
-    "quota entro la misura di base ±1",
-    "quota entro la misura di base ±2",
-    "quota fuori dalla misura di base ±2",
-    "scarto medio in sillabe",
+    "misura minima",
+    "misura massima",
+    "misura media",
     "versione del programma",
     "impronta delle regole",
     "impronta del foglio",
@@ -290,21 +288,9 @@ def _riga_del_verso(reticolo, lettura, regole) -> dict:
     return riga
 
 
-def _misura_di_base(misure: list[int]) -> int | None:
-    """La misura più frequente fra i versi del componimento (a parità, la
-    più breve)."""
-    if not misure:
-        return None
-    conti: dict[int, int] = {}
-    for m in misure:
-        conti[m] = conti.get(m, 0) + 1
-    return min(conti, key=lambda m: (-conti[m], m))
-
-
 def _riga_del_componimento(poesia, righe, vincente) -> dict:
     misure = [r["misura in numero"] for r in righe if r["misura in numero"] is not None]
-    base = _misura_di_base(misure)
-    riga = {
+    return {
         "versi": len(righe),
         "versi valutabili": len(misure),
         "versi sicuri": sum(1 for r in righe if r["affidabilità"] == SICURO),
@@ -314,16 +300,10 @@ def _riga_del_componimento(poesia, righe, vincente) -> dict:
         "versi che la sostengono in partenza": vincente.in_partenza if vincente else None,
         "versi ricondotti": vincente.ricondotti if vincente else None,
         "versi che resistono": len(vincente.resistenze) if vincente else None,
-        "misura di base": base,
+        "misura minima": min(misure) if misure else None,
+        "misura massima": max(misure) if misure else None,
+        "misura media": round(sum(misure) / len(misure), 3) if misure else None,
     }
-    if base is not None:
-        scarti = [abs(m - base) for m in misure]
-        n = len(scarti)
-        riga["quota entro la misura di base ±1"] = round(sum(1 for s in scarti if s <= 1) / n, 4)
-        riga["quota entro la misura di base ±2"] = round(sum(1 for s in scarti if s <= 2) / n, 4)
-        riga["quota fuori dalla misura di base ±2"] = round(sum(1 for s in scarti if s > 2) / n, 4)
-        riga["scarto medio in sillabe"] = round(sum(scarti) / n, 3)
-    return riga
 
 
 class StudioInCorso:

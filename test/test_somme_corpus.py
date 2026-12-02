@@ -6,7 +6,6 @@ import pytest
 
 from metrica.somme_corpus import (
     COLONNE_SOMME,
-    anisosillabismo_per_gruppo,
     file_delle_somme,
     ipotesi_per_gruppo,
     raggruppa,
@@ -72,8 +71,9 @@ def studio():
         primo = next(r for r in versi if r["componimento"] == chiave)
         c.update({k: primo[k] for k in ("autore", "raccolta", "anno", "componimento", "macrotesto", "sezione")})
         c["categoria dell'ipotesi"] = "misura unica" if chiave in "BD" else "polimetria"
-        c["misura di base"] = 11
-        c["quota entro la misura di base ±1"] = 0.5
+        c["misura minima"] = 11
+        c["misura massima"] = 11
+        c["misura media"] = 11.0
         componimenti.append(c)
     return {"versi": versi, "componimenti": componimenti, "provenienza": {"corpus di riferimento": "Corpus di riferimento: prova."}}
 
@@ -136,11 +136,13 @@ def test_solo_versi_sicuri(studio):
     assert _voce(tabella, "Prima", "endecasillabo")["versi del gruppo"] == 4
 
 
-def test_ipotesi_e_anisosillabismo(studio):
+def test_ipotesi_e_fasce_metriche(studio):
     ipotesi = ipotesi_per_gruppo(studio, "raccolta")
     prima = {r["categoria dell'ipotesi"]: r["componimenti"] for r in ipotesi if r["gruppo"] == "Prima"}
     assert prima == {"polimetria": 1, "misura unica": 1}
-    assert anisosillabismo_per_gruppo(studio, "raccolta")[0]["media della quota entro la misura di base ±1"] == 0.5
+    fasce = [r for r in somme(studio, "tutto il corpus") if r["famiglia"] == "misure: fasce"]
+    assert sum(r["numeratore"] for r in fasce) == fasce[0]["denominatore"]
+    assert sum(r["valore"] for r in fasce) == pytest.approx(1.0, abs=1e-3)
 
 
 def test_dal_csv_le_stesse_somme(studio):
@@ -154,6 +156,7 @@ def test_file(studio):
     assert [n for n, _ in file] == [
         "studio_prova_somme-per-raccolta_2026-11-04.csv",
         "studio_prova_ipotesi-per-raccolta_2026-11-04.csv",
-        "studio_prova_anisosillabismo-per-raccolta_2026-11-04.csv",
     ]
     assert file[0][1].decode("utf-8-sig").splitlines()[0].split(";") == list(COLONNE_SOMME)
+    senza_ipotesi = file_delle_somme(studio, "prova.xlsx", "2026-11-04", ["raccolta"], includi_ipotesi=False)
+    assert [n for n, _ in senza_ipotesi] == ["studio_prova_somme-per-raccolta_2026-11-04.csv"]

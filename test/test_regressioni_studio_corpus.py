@@ -82,22 +82,21 @@ def test_andamento_applica_correzione_di_holm():
         assert r["confronti nella famiglia"] == 2
 
 
-def test_grafico_scarto_ricalcola_misura_di_base_con_solo_sicuri():
+def test_endecasillabi_senza_occorrenze_nel_corpus_non_fallisce():
     versi = [
-        _verso("Raccolta", 1959, "Poesia", 1, 11, "canonico"),
-        dict(_verso("Raccolta", 1959, "Poesia", 1, 7, ""), affidabilità="con alternative"),
-        dict(_verso("Raccolta", 1959, "Poesia", 1, 7, ""), affidabilità="con alternative"),
+        _verso("Raccolta", 1959, "Poesia", 1, 7, ""),
+        _verso("Raccolta", 1959, "Poesia", 1, 9, ""),
     ]
     for i, r in enumerate(versi, 1):
         r["n"] = i
     c = {k: None for k in COLONNE_COMPONIMENTI}
-    c.update({"autore": "Autore", "raccolta": "Raccolta", "macrotesto": "Raccolta", "componimento": "Poesia", "posizione del componimento nella raccolta": 1, "misura di base": 7, "scarto medio in sillabe": 1.333})
+    c.update({"autore": "Autore", "raccolta": "Raccolta", "macrotesto": "Raccolta", "componimento": "Poesia", "posizione del componimento nella raccolta": 1, "misura minima": 7, "misura massima": 9, "misura media": 8.0})
     studio = {"versi": versi, "componimenti": [c], "provenienza": {}}
 
-    dati_sicuri = grafico(studio, "scarto", "raccolta", solo_sicuri=True)
-    punto = dati_sicuri["pannelli"][0]["punti"][0]
-    assert punto["x"] == 11 and punto["y"] == 0.0
-    assert dati_sicuri["medie"][0]["media dello scarto medio in sillabe"] == 0.0
+    dati = grafico(studio, "endecasillabi", "raccolta")
+    assert any("Nessun endecasillabo" in a for a in dati["avvisi"])
+    with __import__("pytest").raises(ValueError):
+        grafico(studio, "scarto", "raccolta")
 
 
 def test_mappa_ictus_su_versi_lunghi_oltre_quattordici_sillabe():

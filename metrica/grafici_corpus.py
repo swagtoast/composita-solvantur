@@ -10,7 +10,6 @@ from __future__ import annotations
 from metrica.somme_corpus import (
     SICURO,
     _componimento,
-    anisosillabismo_per_gruppo,
     chiave_del_gruppo,
     ipotesi_per_gruppo,
     normalizza,
@@ -18,44 +17,155 @@ from metrica.somme_corpus import (
     somme,
 )
 
-GRAFICI = (
-    ("misure", "Misure dei versi"),
-    ("ipotesi", "Ipotesi sul testo"),
-    ("scarto", "Quanto ogni poesia si allontana dalla sua misura"),
-    ("ictus", "Mappa degli ictus"),
-    ("endecasillabi", "Endecasillabi: tipi e profili"),
-    ("andamento", "Andamento nel macrotesto"),
-    ("tendenza", "Andamento nel macrotesto (tendenza - media delle ultime 5 poesie)"),
-    ("figure", "Figure metriche ogni 100 versi"),
-    ("uscite", "Uscite del verso"),
-    ("ictus_per_verso", "Quanti ictus per verso e a che distanza"),
+# Catalogo completo dei moduli selezionabili nello studio di corpus:
+# (chiave, titolo, descrizione breve, preselezionato di default).
+MODULI_STUDIO = (
+    (
+        "misure",
+        "Misure sillabiche e fasce metriche",
+        "singole misure, ripartizione per fasce metriche e forbice d'incertezza sul reticolo",
+        True,
+    ),
+    (
+        "ipotesi",
+        "Regimi metrici dei componimenti",
+        "categorie dell'ipotesi vincente sul testo (misura unica, polimetria, verso lungo, piedi…)",
+        True,
+    ),
+    (
+        "ictus_per_verso",
+        "Densità accentuale e intervalli fra ictus",
+        "numero di ictus per verso e distanza in posizioni fra ictus consecutivi",
+        True,
+    ),
+    (
+        "figure",
+        "Giunture vocaliche e figure prosodiche",
+        "esito degli incontri vocalici (sinalefe/dialefe) e incidenza di dialefi, dieresi e sineresi",
+        True,
+    ),
+    (
+        "uscite",
+        "Uscite del verso",
+        "clausole piane, tronche, sdrucciole e bisdrucciole",
+        True,
+    ),
+    (
+        "endecasillabi",
+        "Endecasillabi: tipi ritmici e classi del profilo",
+        "profili canonici, distorti e anomali; tipi a maiore e a minore",
+        False,
+    ),
+    (
+        "ictus",
+        "Mappa posizionale degli ictus per misura",
+        "distribuzione sede per sede su una misura sillabica selezionabile",
+        False,
+    ),
+    (
+        "piedi_e_doppi",
+        "Piedi ritmici e versi doppi o composti",
+        "scansioni podiche, anacrusi/catalessi e partizioni in emistichi",
+        False,
+    ),
+    (
+        "andamento",
+        "Andamento sequenziale nel macrotesto e diacronia",
+        "serie per componimento, media mobile opzionale e andamento per anno",
+        False,
+    ),
+    (
+        "confronti",
+        "Test di permutazione fra gruppi e correlazione diacronica",
+        "rimescolamenti per componimento (correzione di Holm-Bonferroni) e correlazione di Spearman",
+        False,
+    ),
 )
+
+GRAFICI = tuple((chiave, titolo) for chiave, titolo, _, _ in MODULI_STUDIO if chiave != "confronti")
+MODULI_PREDEFINITI = tuple(chiave for chiave, _, _, predef in MODULI_STUDIO if predef)
 
 # Le classi del numero di ictus per verso e della distanza fra due ictus
 # (in posizioni): l'ultima raccoglie anche i valori più alti.
 CLASSI_ICTUS = ("0", "1", "2", "3", "4", "5", "6", "7 o più")
 CLASSI_DISTANZA = ("1", "2", "3", "4", "5", "6 o più")
 
-# Le famiglie di voci su cui si fa il confronto contro il caso, per grafico.
+# Famiglie di somme associate a ciascun modulo (per i CSV riepilogativi e i test).
+FAMIGLIE_SOMME_PER_MODULO = {
+    "misure": ("misure", "misure: fasce", "misure: insiemi"),
+    "ictus_per_verso": ("densità accentuale",),
+    "figure": ("figure metriche ogni 100 versi", "figure metriche"),
+    "uscite": ("uscite del verso",),
+    "endecasillabi": ("endecasillabi: classe del profilo", "endecasillabi: tipo", "accenti"),
+    "ictus": ("ictus: *",),
+    "piedi_e_doppi": ("piedi", "piedi: tipo", "versi doppi e composti", "versi doppi: membri"),
+}
+
+# Le famiglie di voci su cui si esegue il confronto contro il caso, per singolo grafico.
 FAMIGLIE_DEL_CONFRONTO = {
-    "misure": ("misure",),
-    "endecasillabi": ("endecasillabi: tipo", "endecasillabi: classe del profilo"),
+    "misure": ("misure", "misure: fasce"),
+    "ictus_per_verso": ("densità accentuale",),
     "figure": ("figure metriche ogni 100 versi",),
     "uscite": ("uscite del verso",),
+    "endecasillabi": ("endecasillabi: tipo", "endecasillabi: classe del profilo"),
+    "piedi_e_doppi": ("piedi", "versi doppi e composti"),
 }
 
 VALORI_DELL_ANDAMENTO = (
-    "quota di endecasillabi a profilo anomalo",
-    "quota di versi di misura tradizionale",
-    "quota di versi a piedi",
     "misura media",
+    "escursione sillabica interna",
+    "numero medio di ictus per verso",
+    "quota di versi di misura tradizionale",
+    "quota di versi lunghi (oltre 11 sillabe)",
+    "quota di versi a piedi",
+)
+
+VALORI_PERCENTUALI = frozenset(
+    {
+        "quota di versi di misura tradizionale",
+        "quota di versi lunghi (oltre 11 sillabe)",
+        "quota di versi a piedi",
+    }
 )
 
 DESCRITTIVO = "Grafico descrittivo: non dipende dal corpus di riferimento."
-# L'andamento nel macrotesto si mostra componimento per componimento, senza
-# media; il grafico della tendenza aggiunge la media mobile sulle ultime 5
-# poesie, calcolata all'interno di ciascuna raccolta.
 FINESTRA = 5
+
+
+def famiglie_somme_per_moduli(moduli) -> tuple[str, ...]:
+    """Le famiglie di `somme_corpus` corrispondenti ai moduli selezionati
+    (includendo sempre i conteggi di affidabilità)."""
+    scelti = set(moduli)
+    uscita: list[str] = []
+    for chiave, _ in GRAFICI:
+        if chiave in scelti:
+            for f in FAMIGLIE_SOMME_PER_MODULO.get(chiave, ()):
+                if f not in uscita:
+                    uscita.append(f)
+    uscita.append("affidabilità")
+    return tuple(uscita)
+
+
+def famiglie_confronto_per_moduli(moduli) -> tuple[str, ...]:
+    """Le famiglie da sottoporre ai test globali di permutazione e Spearman
+    in base ai moduli selezionati dall'utente."""
+    scelti = set(moduli)
+    uscita: list[str] = []
+    mappa = {
+        "misure": ("misure", "misure: fasce", "misure: insiemi"),
+        "ictus_per_verso": ("densità accentuale",),
+        "figure": ("figure metriche ogni 100 versi",),
+        "uscite": ("uscite del verso",),
+        "endecasillabi": ("endecasillabi: classe del profilo", "endecasillabi: tipo"),
+        "ictus": ("ictus: *",),
+        "piedi_e_doppi": ("piedi", "versi doppi e composti"),
+    }
+    for chiave, _ in GRAFICI:
+        if chiave in scelti:
+            for f in mappa.get(chiave, ()):
+                if f not in uscita:
+                    uscita.append(f)
+    return tuple(uscita)
 
 
 def _numero(x, cifre=1) -> str:
@@ -84,10 +194,10 @@ def _intestazione(studio: dict, righe: list[dict], per: str, gruppi: list[str], 
     }
 
 
-def _barre_da_somme(tabella: list[dict], famiglia: str, gruppi: list[str], percento: bool = True) -> dict:
+def _barre_da_somme(tabella: list[dict], famiglia: str, gruppi: list[str], percento: bool = True, voci_fisse=None) -> dict:
     """Categorie = voci della famiglia, serie = gruppi."""
     righe = [r for r in tabella if r["famiglia"] == famiglia]
-    voci = list(dict.fromkeys(r["voce"] for r in righe))
+    voci = list(voci_fisse) if voci_fisse is not None else list(dict.fromkeys(r["voce"] for r in righe))
     valori = {(r["gruppo"], r["voce"]): r for r in righe}
     serie = []
     for g in gruppi:
@@ -126,19 +236,78 @@ def _media_mobile(valori: list, finestra: int) -> list:
 
 
 def _valore_della_poesia(versi: list[dict], quale: str):
-    if quale == "quota di endecasillabi a profilo anomalo":
-        endecasillabi = [r for r in versi if r["misura in numero"] == 11]
-        return sum(r["classe del profilo"] == "anomalo" for r in endecasillabi) / len(endecasillabi) if endecasillabi else None
     valutabili = [r for r in versi if r["misura in numero"] is not None]
     if not valutabili:
         return None
+    misure = [r["misura in numero"] for r in valutabili]
+    if quale in ("misura media", "misura sillabica media"):
+        return sum(misure) / len(misure)
+    if quale == "escursione sillabica interna":
+        return float(max(misure) - min(misure))
+    if quale == "numero medio di ictus per verso":
+        return sum(len(_ictus_del_verso(r)) for r in valutabili) / len(valutabili)
     if quale == "quota di versi di misura tradizionale":
-        return sum(2 <= r["misura in numero"] <= 11 for r in valutabili) / len(valutabili)
+        return sum(2 <= m <= 11 for m in misure) / len(misure)
+    if quale == "quota di versi lunghi (oltre 11 sillabe)":
+        return sum(m > 11 for m in misure) / len(misure)
     if quale == "quota di versi a piedi":
         return sum(bool(r["piedi"]) for r in valutabili) / len(valutabili)
-    if quale == "misura media":
-        return sum(r["misura in numero"] for r in valutabili) / len(valutabili)
     raise ValueError(f"valore sconosciuto: {quale}")
+
+
+def _incontri_vocalici(righe: list[dict], gruppi: list[str], per: str, ampiezza: int, peso: str) -> tuple[dict, list, int]:
+    """Pannello impilato della ripartizione percentuale degli incontri vocalici
+    interverbali fra sinalefe, dialefe tonica e dialefe atona."""
+    categorie = ["sinalefe", "dialefe tonica", "dialefe atona"]
+    per_gruppo: dict[str, list[dict]] = {g: [] for g in gruppi}
+    for r in righe:
+        per_gruppo.setdefault(chiave_del_gruppo(r, per, ampiezza), []).append(r)
+
+    def conti_versi(vv: list[dict]):
+        sin = sum(r.get("sinalefi") or 0 for r in vv)
+        dt = sum(r.get("dialefi toniche") or 0 for r in vv)
+        da = sum(r.get("dialefi atone") or 0 for r in vv)
+        tot = sin + dt + da
+        if tot == 0:
+            return None, 0
+        return {"sinalefe": sin / tot, "dialefe tonica": dt / tot, "dialefe atona": da / tot}, tot
+
+    barre = []
+    righe_t = []
+    totale_incontri = 0
+    for g in gruppi:
+        vv = per_gruppo.get(g, [])
+        if peso == "componimenti":
+            poesie: dict = {}
+            for r in vv:
+                poesie.setdefault(_componimento(r), []).append(r)
+            esiti = [conti_versi(p) for p in poesie.values()]
+            validi = [q for q, t in esiti if q is not None]
+            n_inc = sum(t for _, t in esiti)
+            quote = {c: sum(q[c] for q in validi) / len(validi) for c in categorie} if validi else None
+        else:
+            quote, n_inc = conti_versi(vv)
+        totale_incontri += n_inc
+        pezzi = [{"categoria": c, "quota": quote[c] if quote else 0} for c in categorie]
+        barre.append({"nome": g, "pezzi": pezzi})
+        for c in categorie:
+            righe_t.append(
+                [
+                    "incontri vocalici fra parole",
+                    g,
+                    c,
+                    "% degli incontri vocalici",
+                    None if quote is None else round(100 * quote[c], 2),
+                ]
+            )
+    pannello = {
+        "tipo": "impilate",
+        "sottotitolo": "esito degli incontri vocalici fra parole (%)",
+        "categorie": categorie,
+        "barre": barre,
+        "unita": "%",
+    }
+    return pannello, righe_t, totale_incontri
 
 
 def grafico(
@@ -148,13 +317,15 @@ def grafico(
     peso: str = "versi",
     solo_sicuri: bool = False,
     ampiezza: int = 10,
-    misura: int = 11,
+    misura: int | None = None,
     valore: str = VALORI_DELL_ANDAMENTO[0],
     finestra: int = FINESTRA,
-    asse_y: str = "quota",
+    media_mobile: bool = False,
 ) -> dict:
     """I dati di un grafico: {"quale", "titolo", "tipo", "pannelli", "conteggi",
     "riferimento", "colonne", "righe" (la tabella dei numeri), "avvisi"}."""
+    if quale not in dict(GRAFICI):
+        raise ValueError(f"grafico sconosciuto: {quale}")
     titolo = dict(GRAFICI)[quale]
     tutte = [normalizza(r) for r in studio["versi"]]
     righe = [r for r in tutte if r["affidabilità"] == SICURO] if solo_sicuri else tutte
@@ -168,25 +339,81 @@ def grafico(
             base["poesie_dei_gruppi"].setdefault(chiave_del_gruppo(r, per, ampiezza), numeri.get(_componimento(r)))
     base.update(_intestazione(studio, righe, per, gruppi, peso, solo_sicuri))
     if per == "anno" and not any(r.get("anno") is not None for r in tutte):
-        base["avvisi"].append("il foglio non ha la colonna anno: il raggruppamento per anno non è disponibile")
-    tabella = somme(studio, per, peso, solo_sicuri, ampiezza) if quale in ("misure", "ictus", "endecasillabi", "figure", "uscite") else []
+        base["avvisi"].append("Il foglio non presenta la colonna anno: il raggruppamento per anno non è disponibile.")
 
-    if quale in ("misure", "figure", "uscite"):
-        famiglia = {"misure": "misure", "figure": "figure metriche ogni 100 versi", "uscite": "uscite del verso"}[quale]
-        dati = _barre_da_somme(tabella, famiglia, gruppi, percento=quale != "figure")
-        if quale == "uscite":
-            tieni = [i for i, c in enumerate(dati["categorie"]) if c in ("piana", "tronca", "sdrucciola", "bisdrucciola")]
-            dati["categorie"] = [dati["categorie"][i] for i in tieni]
-            for s in dati["serie"]:
-                s["punti"] = [s["punti"][i] for i in tieni]
-        unita = "%" if dati["percento"] else "ogni 100 versi"
-        colonne, righe_t = _tabella_barre(dati, unita)
+    if quale == "misure":
+        tabella = somme(studio, per, peso, solo_sicuri, ampiezza, famiglie=("misure", "misure: fasce"))
+        singole = _barre_da_somme(tabella, "misure", gruppi, percento=True)
+        fasce = _barre_da_somme(tabella, "misure: fasce", gruppi, percento=True)
+        pannelli = [
+            dict(singole, sottotitolo="singole misure sillabiche", unita="%"),
+            dict(fasce, sottotitolo="ripartizione per fasce metriche", unita="%"),
+        ]
+        righe_t = []
+        for etichetta_p, d_p in (("singole misure", singole), ("fasce metriche", fasce)):
+            for s in d_p["serie"]:
+                for v, p in zip(d_p["categorie"], s["punti"]):
+                    if p is None:
+                        continue
+                    righe_t.append([etichetta_p, s["nome"], v, round(100 * p["valore"], 2), round(100 * p["minimo"], 2), round(100 * p["massimo"], 2)])
+        divergono = sorted(set(singole["divergono"]) | set(fasce["divergono"]))
+        if divergono:
+            base["avvisi"].append(
+                "Con l'altra ponderazione il valore varia di oltre 10 punti per: "
+                + "; ".join(divergono[:6])
+                + (" e altri" if len(divergono) > 6 else "")
+                + " (incidenza concentrata in pochi componimenti lunghi)."
+            )
+        colonne = ["pannello", "gruppo", "voce", "valore (%)", "forbice minima", "forbice massima"]
+        base.update(tipo="barre", pannelli=pannelli, colonne=colonne, righe=righe_t)
+        return base
+
+    if quale == "uscite":
+        tabella = somme(studio, per, peso, solo_sicuri, ampiezza, famiglie=("uscite del verso",))
+        dati = _barre_da_somme(tabella, "uscite del verso", gruppi, percento=True)
+        tieni = [i for i, c in enumerate(dati["categorie"]) if c in ("piana", "tronca", "sdrucciola", "bisdrucciola")]
+        dati["categorie"] = [dati["categorie"][i] for i in tieni]
+        for s in dati["serie"]:
+            s["punti"] = [s["punti"][i] for i in tieni]
+        colonne, righe_t = _tabella_barre(dati, "%")
         if dati["divergono"]:
             base["avvisi"].append(
-                "Con l'altro peso il valore cambia di più di 10 punti per: " + "; ".join(dati["divergono"][:6])
-                + (" e altri" if len(dati["divergono"]) > 6 else "") + ". Il risultato dipende da poche poesie lunghe."
+                "Con l'altra ponderazione il valore varia di oltre 10 punti per: "
+                + "; ".join(dati["divergono"][:6])
+                + (" e altri" if len(dati["divergono"]) > 6 else "")
+                + "."
             )
-        base.update(tipo="barre", pannelli=[dict(dati, unita=unita)], colonne=colonne, righe=righe_t)
+        base.update(tipo="barre", pannelli=[dict(dati, unita="%")], colonne=colonne, righe=righe_t)
+        return base
+
+    if quale == "figure":
+        tabella = somme(studio, per, peso, solo_sicuri, ampiezza, famiglie=("figure metriche ogni 100 versi",))
+        pannello_inc, righe_inc, n_incontri = _incontri_vocalici(righe, gruppi, per, ampiezza, peso)
+        marcate_voci = ("dialefi toniche", "dialefi atone", "dieresi", "sineresi")
+        dati_marcate = _barre_da_somme(tabella, "figure metriche ogni 100 versi", gruppi, percento=False, voci_fisse=marcate_voci)
+        pannello_marcate = dict(
+            dati_marcate,
+            tipo="barre",
+            sottotitolo="figure prosodiche marcate (ogni 100 versi)",
+            unita="ogni 100 versi",
+        )
+        tutte_figure = _barre_da_somme(tabella, "figure metriche ogni 100 versi", gruppi, percento=False)
+        righe_fig = []
+        for s in tutte_figure["serie"]:
+            for v, p in zip(tutte_figure["categorie"], s["punti"]):
+                if p is None:
+                    continue
+                righe_fig.append(["figure ogni 100 versi", s["nome"], v, "ogni 100 versi", round(p["valore"], 2)])
+        base["conteggi"] += f" Incontri vocalici fra parole: {n_incontri}."
+        if tutte_figure["divergono"]:
+            base["avvisi"].append(
+                "Con l'altra ponderazione il valore varia sensibilmente per: "
+                + "; ".join(tutte_figure["divergono"][:6])
+                + (" e altri" if len(tutte_figure["divergono"]) > 6 else "")
+                + "."
+            )
+        colonne = ["pannello", "gruppo", "voce", "unità", "valore"]
+        base.update(tipo="barre", pannelli=[pannello_inc, pannello_marcate], colonne=colonne, righe=righe_inc + righe_fig)
         return base
 
     if quale == "ipotesi":
@@ -202,40 +429,14 @@ def grafico(
         base.update(tipo="impilate", pannelli=[{"categorie": categorie, "barre": barre, "unita": "componimenti"}], colonne=colonne, righe=righe_t)
         return base
 
-    if quale == "scarto":
-        numeri = numeri_dei_componimenti(studio)
-        componimenti_scarto = _componimenti_filtrati(studio, righe, ricalcola_scarto=solo_sicuri)
-        base_di = {}
-        for c in componimenti_scarto:
-            chiave = (c.get("macrotesto") or c["raccolta"], _intero(c.get("posizione del componimento nella raccolta")), c["componimento"])
-            base_di[chiave] = _intero(c.get("misura di base"))
-        poesie: dict = {}
-        for r in righe:
-            poesie.setdefault(_componimento(r), []).append(r)
-        punti = []
-        for chiave, versi in poesie.items():
-            b = base_di.get(chiave)
-            misure = [r["misura in numero"] for r in versi if r["misura in numero"] is not None]
-            if b is None or not misure:
-                continue
-            y = (sum(m != b for m in misure) / len(misure)) if asse_y == "quota" else sum(abs(m - b) for m in misure) / len(misure)
-            punti.append({"x": b, "y": y, "gruppo": chiave_del_gruppo(versi[0], per, ampiezza), "nome": chiave[2], "versi": len(versi), "poesia": numeri.get(chiave)})
-        etichetta = "quota di versi di misura diversa dalla misura di base" if asse_y == "quota" else "scarto medio in sillabe"
-        colonne = ["gruppo", "componimento", "versi", "misura di base", etichetta]
-        righe_t = [[p["gruppo"], p["nome"], p["versi"], p["x"], round(100 * p["y"], 2) if asse_y == "quota" else round(p["y"], 3)] for p in punti]
-        medie = anisosillabismo_per_gruppo({"componimenti": componimenti_scarto}, per, ampiezza)
-        base.update(
-            tipo="punti",
-            pannelli=[{"punti": punti, "gruppi": gruppi, "asse_x": "misura di base (sillabe)", "asse_y": etichetta, "percento": asse_y == "quota"}],
-            colonne=colonne,
-            righe=righe_t,
-            medie=medie,
-        )
-        return base
-
     if quale == "ictus":
+        presenti = misure_per_la_mappa(studio, solo_sicuri)
+        misure_disponibili = {m for m, _, _ in presenti}
+        if misura is None or (misure_disponibili and misura not in misure_disponibili):
+            misura = misura_principale(studio, solo_sicuri)
         nome = next((r["misura"] for r in tutte if r["misura in numero"] == misura), f"verso di {misura}")
         famiglia = f"ictus: {nome}"
+        tabella = somme(studio, per, peso, solo_sicuri, ampiezza, famiglie=(famiglia,))
         dati = _barre_da_somme(tabella, famiglia, gruppi)
         quanti = {r["gruppo"]: r["denominatore"] for r in tabella if r["famiglia"] == famiglia}
         celle = []
@@ -244,14 +445,20 @@ def grafico(
         colonne = ["posizione"] + [f"{g} (% di {quanti.get(g, 0)} versi)" for g in gruppi]
         righe_t = [[p] + [None if v is None else round(100 * v, 1) for v in riga] for p, riga in zip(dati["categorie"], celle)]
         base["titolo"] = f"{titolo}: {nome}"
-        base.update(tipo="mappa", pannelli=[{"righe": dati["categorie"], "colonne": gruppi, "celle": celle, "denominatori": [quanti.get(g, 0) for g in gruppi]}],
-                    colonne=colonne, righe=righe_t, famiglia_ictus=famiglia)
+        base.update(
+            tipo="mappa",
+            pannelli=[{"righe": dati["categorie"], "colonne": gruppi, "celle": celle, "denominatori": [quanti.get(g, 0) for g in gruppi]}],
+            colonne=colonne,
+            righe=righe_t,
+            famiglia_ictus=famiglia,
+        )
         return base
 
     if quale == "endecasillabi":
+        tabella = somme(studio, per, peso, solo_sicuri, ampiezza, famiglie=("endecasillabi: tipo", "endecasillabi: classe del profilo"))
         pannelli = []
         righe_t = []
-        for famiglia, sottotitolo in (("endecasillabi: tipo", "tipi"), ("endecasillabi: classe del profilo", "classi del profilo")):
+        for famiglia, sottotitolo in (("endecasillabi: tipo", "tipi ritmici"), ("endecasillabi: classe del profilo", "classi del profilo")):
             dati = _barre_da_somme(tabella, famiglia, gruppi)
             barre = []
             for s in dati["serie"]:
@@ -263,11 +470,72 @@ def grafico(
                 righe_t += [[sottotitolo, s["nome"], x["categoria"], round(100 * x["quota"], 2), round(100 * x["minimo"], 2), round(100 * x["massimo"], 2)] for x in pezzi]
             pannelli.append({"sottotitolo": sottotitolo, "categorie": dati["categorie"], "barre": barre, "unita": "%"})
         quanti = {r["gruppo"]: r["denominatore"] for r in tabella if r["famiglia"] == "endecasillabi: classe del profilo"}
-        base["conteggi"] += " Endecasillabi per gruppo: " + ", ".join(f"{g} {quanti.get(g, 0)}" for g in gruppi) + "."
+        if not sum(quanti.values()):
+            base["avvisi"].append("Nessun endecasillabo presente nei versi selezionati.")
+        else:
+            base["conteggi"] += " Endecasillabi per gruppo: " + ", ".join(f"{g} {quanti.get(g, 0)}" for g in gruppi) + "."
         base.update(tipo="impilate", pannelli=pannelli, colonne=["pannello", "gruppo", "voce", "valore (%)", "forbice minima", "forbice massima"], righe=righe_t)
         return base
 
-    if quale in ("andamento", "tendenza"):
+    if quale == "piedi_e_doppi":
+        tabella = somme(
+            studio,
+            per,
+            peso,
+            solo_sicuri,
+            ampiezza,
+            famiglie=("piedi", "piedi: tipo", "versi doppi e composti", "versi doppi: membri"),
+        )
+        righe_incidenza = [
+            r
+            for r in tabella
+            if (r["famiglia"] == "piedi" and r["voce"] == "versi a piedi")
+            or (r["famiglia"] == "versi doppi e composti" and r["voce"] == "versi doppi o composti")
+        ]
+        valori_inc = {(r["gruppo"], r["voce"]): r for r in righe_incidenza}
+        voci_inc = ["versi a piedi", "versi doppi o composti"]
+        serie_inc = []
+        righe_t = []
+        for g in gruppi:
+            punti = []
+            for v in voci_inc:
+                rr = valori_inc.get((g, v))
+                punti.append(
+                    None
+                    if rr is None
+                    else {"valore": rr["valore"], "minimo": rr["forbice minima"], "massimo": rr["forbice massima"], "divergono": rr["i due pesi divergono"]}
+                )
+                if rr is not None:
+                    righe_t.append(["incidenza complessiva", g, v, round(100 * rr["valore"], 2)])
+            serie_inc.append({"nome": g, "punti": punti})
+        pannelli = [
+            {
+                "sottotitolo": "incidenza sui versi valutabili (%)",
+                "categorie": voci_inc,
+                "serie": serie_inc,
+                "percento": True,
+                "unita": "%",
+            }
+        ]
+        for famiglia, sottotitolo in (
+            ("piedi: tipo", "tipi di piede (% dei versi a piedi)"),
+            ("versi doppi: membri", "partizioni in emistichi (% dei versi doppi o composti)"),
+        ):
+            dati_sub = _barre_da_somme(tabella, famiglia, gruppi, percento=True)
+            if dati_sub["categorie"]:
+                pannelli.append(dict(dati_sub, sottotitolo=sottotitolo, unita="%"))
+                for s in dati_sub["serie"]:
+                    for v, p in zip(dati_sub["categorie"], s["punti"]):
+                        if p is not None:
+                            righe_t.append([sottotitolo, s["nome"], v, round(100 * p["valore"], 2)])
+        if len(pannelli) == 1 and not any(
+            p and p["valore"] > 0 for s in serie_inc for p in s["punti"]
+        ):
+            base["avvisi"].append("Nei versi selezionati non compaiono sequenze podiche complete né partizioni di versi doppi o composti.")
+        base.update(tipo="barre", pannelli=pannelli, colonne=["pannello", "gruppo", "voce", "valore (%)"], righe=righe_t)
+        return base
+
+    if quale == "andamento":
         poesie: dict = {}
         for r in righe:
             poesie.setdefault(_componimento(r), []).append(r)
@@ -284,24 +552,50 @@ def grafico(
         for i, k in enumerate(chiavi):
             if i == 0 or chiavi[i - 1][0] != k[0]:
                 inizi.append({"posto": i + 1, "nome": k[0]})
-        percento = valore != "misura media"
+        percento = valore in VALORI_PERCENTUALI
+        col_valore = f"{valore} (%)" if percento else valore
         x = list(range(1, len(chiavi) + 1))
         numeri = numeri_dei_componimenti(studio)
         rimandi = [numeri.get(k) for k in chiavi]
-        if quale == "tendenza":
-            base["titolo"] = f"Andamento nel macrotesto (tendenza - media delle ultime {finestra} poesie)"
-            pannelli = [{"x": x, "y": mobili, "y_poesia": valori, "inizi": inizi, "poesie": rimandi, "nomi": [k[2] for k in chiavi],
-                         "asse_x": "poesie nell'ordine del corpus", "asse_y": f"{valore} (media delle ultime {finestra} poesie)", "percento": percento}]
-            colonne = ["posto", "macrotesto", "componimento", valore, f"media delle ultime {finestra}"]
+        if media_mobile:
+            base["titolo"] = f"{titolo} (media mobile su {finestra} componimenti)"
+            col_mobile = f"media mobile su {finestra} componimenti" + (" (%)" if percento else "")
+            pannelli = [
+                {
+                    "x": x,
+                    "y": mobili,
+                    "y_poesia": valori,
+                    "media_mobile": True,
+                    "stacca_raccolte": True,
+                    "inizi": inizi,
+                    "poesie": rimandi,
+                    "nomi": [k[2] for k in chiavi],
+                    "asse_x": "componimenti nell'ordine del corpus",
+                    "asse_y": f"{valore} (media su {finestra} componimenti)",
+                    "percento": percento,
+                }
+            ]
+            colonne = ["posto", "macrotesto", "componimento", col_valore, col_mobile]
             righe_t = [[i + 1, k[0], k[2], _arrotonda(v, percento), _arrotonda(m, percento)] for i, (k, v, m) in enumerate(zip(chiavi, valori, mobili))]
-            base["avvisi"].append(f"Media delle ultime {finestra} poesie, calcolata dentro ogni raccolta.")
+            base["avvisi"].append(f"Media mobile sulle ultime {finestra} poesie, ricalcolata all'interno di ciascuna raccolta.")
             base.update(tipo="linea", pannelli=pannelli, colonne=colonne, righe=righe_t)
             return base
-        pannelli = [{"x": x, "y": valori, "y_poesia": valori, "inizi": inizi, "poesie": rimandi, "nomi": [k[2] for k in chiavi],
-                     "asse_x": "poesie nell'ordine del corpus", "asse_y": f"{valore} (poesia per poesia)", "percento": percento}]
-        colonne = ["posto", "macrotesto", "componimento", valore]
+        pannelli = [
+            {
+                "x": x,
+                "y": valori,
+                "y_poesia": valori,
+                "inizi": inizi,
+                "poesie": rimandi,
+                "nomi": [k[2] for k in chiavi],
+                "asse_x": "componimenti nell'ordine del corpus",
+                "asse_y": f"{valore} (per componimento)",
+                "percento": percento,
+            }
+        ]
+        colonne = ["posto", "macrotesto", "componimento", col_valore]
         righe_t = [[i + 1, k[0], k[2], _arrotonda(v, percento)] for i, (k, v) in enumerate(zip(chiavi, valori))]
-        # Con l'anno: lo stesso valore raccolta per raccolta nel tempo.
+        # Con l'anno: lo stesso indicatore raccolta per raccolta nel tempo.
         anni: dict = {}
         for k in chiavi:
             anno = poesie[k][0].get("anno")
@@ -309,14 +603,23 @@ def grafico(
                 anni.setdefault((k[0], anno), []).extend(poesie[k])
         if anni:
             punti = sorted(((a, nome, _valore_della_poesia(v, valore)) for (nome, a), v in anni.items()), key=lambda t: (t[0], t[1]))
-            pannelli.append({"x": [p[0] for p in punti], "y": [p[2] for p in punti], "etichette": [p[1] for p in punti],
-                             "asse_x": "anno", "asse_y": f"{valore} (raccolta per raccolta)", "percento": percento, "sottotitolo": "fra le raccolte nel tempo"})
+            pannelli.append(
+                {
+                    "x": [p[0] for p in punti],
+                    "y": [p[2] for p in punti],
+                    "etichette": [p[1] for p in punti],
+                    "asse_x": "anno",
+                    "asse_y": f"{valore} (per raccolta)",
+                    "percento": percento,
+                    "sottotitolo": "fra le raccolte nel tempo",
+                }
+            )
         base.update(tipo="linea", pannelli=pannelli, colonne=colonne, righe=righe_t)
         return base
 
     if quale == "ictus_per_verso":
         pannelli, righe_t = _ictus_per_verso(righe, gruppi, per, ampiezza, peso)
-        base["avvisi"].append("Ictus = posizioni forti (´) della lettura scelta; gli accenti non decisi (?) non contano.")
+        base["avvisi"].append("Ictus = posizioni forti (´) della lettura selezionata; gli accenti non predeterminati (?) restano esclusi.")
         base.update(tipo="barre", pannelli=pannelli, colonne=["pannello", "gruppo", "classe", "valore (%)", "versi o distanze contati"], righe=righe_t)
         return base
 
@@ -348,8 +651,7 @@ def _classe(valore: int, classi: tuple) -> str:
 def _ictus_per_verso(righe: list[dict], gruppi: list[str], per: str, ampiezza: int, peso: str) -> tuple[list[dict], list]:
     """Due pannelli di barre: la quota di versi con 0, 1, 2… ictus e la quota
     delle distanze fra due ictus consecutivi (1 = ictus contigui, 2 = una
-    posizione debole in mezzo…). Gli ictus sono le posizioni forti della
-    notazione (´); gli accenti non decisi (?) non contano."""
+    posizione debole intermedia…)."""
     per_gruppo: dict = {g: [] for g in gruppi}
     for r in righe:
         per_gruppo.setdefault(chiave_del_gruppo(r, per, ampiezza), []).append(r)
@@ -373,7 +675,7 @@ def _ictus_per_verso(righe: list[dict], gruppi: list[str], per: str, ampiezza: i
     distanze = lambda r: [b - a for a, b in zip(_ictus_del_verso(r), _ictus_del_verso(r)[1:])]
     pannelli, righe_t = [], []
     for classi, valori_di, sottotitolo, cosa in (
-        (CLASSI_ICTUS, numero, "quanti ictus ha il verso", "versi"),
+        (CLASSI_ICTUS, numero, "numero di ictus per verso", "versi"),
         (CLASSI_DISTANZA, distanze, "distanza fra due ictus consecutivi (in posizioni)", "distanze"),
     ):
         serie = []
@@ -401,44 +703,15 @@ def _intero(x):
         return None
 
 
-def _componimenti_filtrati(studio: dict, righe: list[dict], ricalcola_scarto: bool = False) -> list[dict]:
+def _componimenti_filtrati(studio: dict, righe: list[dict]) -> list[dict]:
     """La tabella per componimento ristretta ai componimenti che hanno
-    versi fra le righe considerate (con il filtro dei versi sicuri); se
-    `ricalcola_scarto` è vero, ricalcola anche misura di base e scarti
-    sui soli versi filtrati."""
-    from metrica.studio_corpus import _misura_di_base
-
-    per_poesia: dict = {}
-    for r in righe:
-        per_poesia.setdefault(_componimento(r), []).append(r)
+    versi fra le righe considerate (con il filtro dei versi sicuri)."""
+    per_poesia = {_componimento(r) for r in righe}
     uscita = []
     for c in studio["componimenti"]:
         chiave = (c.get("macrotesto") or c["raccolta"], _intero(c.get("posizione del componimento nella raccolta")), c["componimento"])
-        if chiave not in per_poesia:
-            continue
-        if not ricalcola_scarto:
+        if chiave in per_poesia:
             uscita.append(c)
-            continue
-        copia = dict(c)
-        misure = [r["misura in numero"] for r in per_poesia[chiave] if r["misura in numero"] is not None]
-        base = _misura_di_base(misure)
-        copia["misura di base"] = base
-        if base is not None and misure:
-            scarti = [abs(m - base) for m in misure]
-            n = len(scarti)
-            copia["quota entro la misura di base ±1"] = round(sum(1 for s in scarti if s <= 1) / n, 4)
-            copia["quota entro la misura di base ±2"] = round(sum(1 for s in scarti if s <= 2) / n, 4)
-            copia["quota fuori dalla misura di base ±2"] = round(sum(1 for s in scarti if s > 2) / n, 4)
-            copia["scarto medio in sillabe"] = round(sum(scarti) / n, 3)
-        else:
-            for col in (
-                "quota entro la misura di base ±1",
-                "quota entro la misura di base ±2",
-                "quota fuori dalla misura di base ±2",
-                "scarto medio in sillabe",
-            ):
-                copia[col] = None
-        uscita.append(copia)
     return uscita
 
 
@@ -456,22 +729,31 @@ def misure_per_la_mappa(studio: dict, solo_sicuri: bool = False) -> list[tuple[i
     return [(m, nome, n) for m, (nome, n) in sorted(conti.items())]
 
 
+def misura_principale(studio: dict, solo_sicuri: bool = False) -> int:
+    """La misura più frequente nel corpus (a parità di occorrenze, la più breve)."""
+    elenco = misure_per_la_mappa(studio, solo_sicuri)
+    if not elenco:
+        return 11
+    return min(elenco, key=lambda t: (-t[2], t[0]))[0]
+
+
 def csv_del_grafico(dati: dict) -> bytes:
     """La tabella del grafico come CSV per Excel (come la tabella verso per
     verso), con la provenienza nelle ultime colonne."""
     from metrica.studio_corpus import in_csv
 
     colonne = list(dati["colonne"]) + ["grafico", "corpus di riferimento", "versione del programma"]
-    righe = [dict(zip(dati["colonne"], r), **{"grafico": dati["titolo"], "corpus di riferimento": dati["riferimento"], "versione del programma": dati["versione"]}) for r in dati["righe"]]
+    righe = [
+        dict(zip(dati["colonne"], r), **{"grafico": dati["titolo"], "corpus di riferimento": dati["riferimento"], "versione del programma": dati["versione"]})
+        for r in dati["righe"]
+    ]
     return in_csv(righe, colonne)
 
 
 def confronto_del_grafico(studio: dict, dati: dict, peso: str = "versi", solo_sicuri: bool = False, ampiezza: int = 10, rimescolamenti: int = 2000):
     """Il confronto contro il caso per un grafico con due o più gruppi, un
-    passo alla volta (metrica/confronto_corpus.confronta_a_passi): produce
-    (fatti, da fare) e, alla fine, {"frasi": [...], "righe": [...]}. Per i
-    grafici senza voci da confrontare (ipotesi, scarto, andamento) le frasi
-    lo dicono."""
+    passo alla volta (`metrica/confronto_corpus.confronta_a_passi`): produce
+    `(fatti, da fare)` e, alla fine, `{"frasi": [...], "righe": [...]}`."""
     from metrica.confronto_corpus import confronta_a_passi
 
     if dati["quale"] == "ictus":
@@ -490,6 +772,9 @@ def confronto_del_grafico(studio: dict, dati: dict, peso: str = "versi", solo_si
             tabella = passo
         else:
             yield passo
+    if not tabella:
+        yield {"frasi": ["Dati insufficienti per il test di permutazione su questo grafico."], "righe": []}
+        return
     frasi = []
     for famiglia in famiglie:
         righe = [r for r in tabella if r["famiglia"] == famiglia]
@@ -503,8 +788,8 @@ def confronto_del_grafico(studio: dict, dati: dict, peso: str = "versi", solo_si
         if voci:
             prima = min(voci, key=lambda r: r["quota corretta"])
             frasi.append(f"La voce con la differenza meno frequente per caso è «{prima['voce']}»: {prima['in parole']}.")
-        if righe[0]["avviso"]:
+        if righe[0]["avviso"] and righe[0]["avviso"] not in frasi:
             frasi.append(righe[0]["avviso"])
     quanti = f"{rimescolamenti:,}".replace(",", ".")
-    frasi.append(f"Rimescolamenti dei componimenti fra i gruppi: {quanti}, seme {tabella[0]['seme'] if tabella else ''}.")
+    frasi.append(f"Rimescolamenti dei componimenti fra i gruppi: {quanti}, seme {tabella[0]['seme']}.")
     yield {"frasi": frasi, "righe": tabella}

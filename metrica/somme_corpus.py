@@ -175,6 +175,15 @@ def voci(righe: list[dict]) -> list[Voce]:
         conta, possibili = _per_misura(lambda x, m=m: x == m)
         elenco.append(Voce("misure", nome, conta, _valutabile, possibili))
     for nome, test in (
+        ("ipometri (2-6)", lambda x: 2 <= x <= 6),
+        ("settenario (7)", lambda x: x == 7),
+        ("versi medi (8-10)", lambda x: 8 <= x <= 10),
+        ("endecasillabo (11)", lambda x: x == 11),
+        ("versi lunghi (> 11)", lambda x: x > OLTRE_PER_I_LUNGHI),
+    ):
+        conta, possibili = _per_misura(test)
+        elenco.append(Voce("misure: fasce", nome, conta, _valutabile, possibili))
+    for nome, test in (
         ("misura tradizionale", lambda x: x in MISURE_TRADIZIONALI),
         ("parisillabi", lambda x: x % 2 == 0),
         ("imparisillabi", lambda x: x % 2 == 1),
@@ -182,6 +191,14 @@ def voci(righe: list[dict]) -> list[Voce]:
     ):
         conta, possibili = _per_misura(test)
         elenco.append(Voce("misure: insiemi", nome, conta, _valutabile, possibili))
+    # Densità accentuale (numero di ictus per verso).
+    for indice_c, etichetta_c in enumerate(("0", "1", "2", "3", "4", "5", "6", "7 o più")):
+        if indice_c < 7:
+            elenco.append(
+                Voce("densità accentuale", f"{etichetta_c} ictus", lambda r, k=indice_c: len(r["ictus"]) == k, _valutabile)
+            )
+        else:
+            elenco.append(Voce("densità accentuale", f"{etichetta_c} ictus", lambda r: len(r["ictus"]) >= 7, _valutabile))
     # Accenti: per ogni misura, la quota di versi con ictus in ciascuna posizione.
     for m in misure:
         nome = next(r["misura"] for r in righe if r["misura in numero"] == m)
@@ -204,13 +221,24 @@ def voci(righe: list[dict]) -> list[Voce]:
         elenco.append(Voce("endecasillabi: tipo", tipo, lambda r, t=tipo: r["tipo di endecasillabo"] == t, _e_endecasillabo))
     elenco.append(Voce("endecasillabi: tipo", "anomalo (senza tipo)", lambda r: not r["tipo di endecasillabo"], _e_endecasillabo))
     elenco.append(Voce("accenti", "versi con contraccenti", lambda r: (r.get("contraccenti") or 0) > 0, lambda r: r["classe del profilo"] != ""))
-    # Piedi.
+    # Piedi e versi doppi o composti.
     elenco.append(Voce("piedi", "versi a piedi", lambda r: bool(r["piedi"]), _valutabile))
     piedi = sorted({p for r in righe for p in _lista(r["piedi"])})
     for piede in piedi:
-        elenco.append(Voce("piedi: tipo", piede, lambda r, p=piede: p in _lista(r["piedi"]), lambda r: bool(r["piedi"])))
+        elenco.append(Voce("piedi: tipo", piede.replace("_", " "), lambda r, p=piede: p in _lista(r["piedi"]), lambda r: bool(r["piedi"])))
     elenco.append(Voce("piedi", "con anacrusi", lambda r: any(int(x) > 0 for x in _lista(r["anacrusi"])), lambda r: bool(r["piedi"])))
     elenco.append(Voce("piedi", "con catalessi", lambda r: any(int(x) > 0 for x in _lista(r["catalessi"])), lambda r: bool(r["piedi"])))
+    elenco.append(Voce("versi doppi e composti", "versi doppi o composti", lambda r: bool(r["membri del verso doppio"]), _valutabile))
+    membri_doppi = sorted({r["membri del verso doppio"] for r in righe if r["membri del verso doppio"]})
+    for m_doppio in membri_doppi:
+        elenco.append(
+            Voce(
+                "versi doppi: membri",
+                m_doppio,
+                lambda r, m=m_doppio: r["membri del verso doppio"] == m,
+                lambda r: bool(r["membri del verso doppio"]),
+            )
+        )
     # Giunture, ogni 100 versi.
     for nome in ("sinalefi", "dialefi toniche", "dialefi atone", "dieresi", "sineresi"):
         elenco.append(Voce("figure metriche ogni 100 versi", nome, lambda r, n=nome: r[n] or 0, ogni_cento=True))
@@ -331,15 +359,32 @@ def _arrotonda(x):
     return None if x is None else round(x, 4)
 
 
-def somme(studio: dict, per: str = "raccolta", peso: str = "versi", solo_sicuri: bool = False, ampiezza: int = 10) -> list[dict]:
+def _famiglia_inclusa(famiglia: str, ammesse) -> bool:
+    for f in ammesse:
+        if famiglia == f or (f.endswith("*") and famiglia.startswith(f[:-1])):
+            return True
+    return False
+
+
+def somme(
+    studio: dict,
+    per: str = "raccolta",
+    peso: str = "versi",
+    solo_sicuri: bool = False,
+    ampiezza: int = 10,
+    famiglie=None,
+) -> list[dict]:
     """La tabella delle somme per gruppo, una riga per gruppo e voce. `peso`
     è «versi» (ogni verso conta uno) o «componimenti» (media delle quote
-    dei componimenti)."""
+    dei componimenti). Se `famiglie` è indicato, filtra le sole famiglie
+    richieste."""
     if peso not in ("versi", "componimenti"):
         raise ValueError(f"peso sconosciuto: {peso} (deve essere «versi» o «componimenti»)")
     tutte = [normalizza(r) for r in studio["versi"]]
     usate = [r for r in tutte if r["affidabilità"] == SICURO] if solo_sicuri else tutte
     elenco = voci(tutte)
+    if famiglie is not None:
+        elenco = [v for v in elenco if _famiglia_inclusa(v.famiglia, famiglie)]
     tabella = []
     for gruppo, righe in raggruppa(usate, per, ampiezza):
         tutte_del_gruppo = [r for r in tutte if chiave_del_gruppo(r, per, ampiezza) == gruppo]
@@ -415,48 +460,6 @@ def ipotesi_per_gruppo(studio: dict, per: str = "raccolta", ampiezza: int = 10) 
     return tabella
 
 
-COLONNE_ANISOSILLABISMO = (
-    "raggruppamento",
-    "gruppo",
-    "componimenti del gruppo",
-    "componimenti con una misura di base",
-    "media della quota entro la misura di base ±1",
-    "media della quota entro la misura di base ±2",
-    "media della quota fuori dalla misura di base ±2",
-    "media dello scarto medio in sillabe",
-)
-
-
-def _numero(x):
-    if x is None or x == "":
-        return None
-    return float(str(x).replace(",", "."))
-
-
-def anisosillabismo_per_gruppo(studio: dict, per: str = "raccolta", ampiezza: int = 10) -> list[dict]:
-    """Per ogni gruppo, la media (ogni componimento conta uno) delle quote
-    di versi entro la misura di base ±1, ±2 e fuori, e dello scarto medio."""
-    gruppi: dict[str, list[dict]] = {}
-    for c in studio["componimenti"]:
-        gruppi.setdefault(_chiave_componimento(c, per, ampiezza), []).append(c)
-    tabella = []
-    voci_c = (
-        ("quota entro la misura di base ±1", "media della quota entro la misura di base ±1"),
-        ("quota entro la misura di base ±2", "media della quota entro la misura di base ±2"),
-        ("quota fuori dalla misura di base ±2", "media della quota fuori dalla misura di base ±2"),
-        ("scarto medio in sillabe", "media dello scarto medio in sillabe"),
-    )
-    for k, elenco in gruppi.items():
-        con_base = [c for c in elenco if _numero(c.get("misura di base")) is not None]
-        riga = {"raggruppamento": per, "gruppo": k, "componimenti del gruppo": len(elenco), "componimenti con una misura di base": len(con_base)}
-        for sorgente, colonna in voci_c:
-            valori = [_numero(c.get(sorgente)) for c in con_base]
-            valori = [v for v in valori if v is not None]
-            riga[colonna] = round(sum(valori) / len(valori), 4) if valori else None
-        tabella.append(riga)
-    return tabella
-
-
 # --- I file delle somme ----------------------------------------------------
 
 
@@ -475,17 +478,26 @@ def raggruppamenti_utili(studio: dict) -> list[str]:
     return utili
 
 
-def file_delle_somme(studio: dict, nome_del_foglio: str, data: str, raggruppamenti=None, peso: str = "versi", solo_sicuri: bool = False) -> list[tuple[str, bytes]]:
-    """Per ogni raggruppamento, le somme delle voci, le categorie delle
-    ipotesi e l'anisosillabismo, come CSV per Excel."""
+def file_delle_somme(
+    studio: dict,
+    nome_del_foglio: str,
+    data: str,
+    raggruppamenti=None,
+    peso: str = "versi",
+    solo_sicuri: bool = False,
+    famiglie=None,
+    includi_ipotesi: bool = True,
+) -> list[tuple[str, bytes]]:
+    """Per ogni raggruppamento, le somme delle voci selezionate e, quando
+    richieste, le categorie delle ipotesi, come CSV per Excel."""
     from metrica.studio_corpus import in_csv, nome_file
 
     file = []
     for per in raggruppamenti or raggruppamenti_utili(studio):
         etichetta = "-".join(per.split())
-        file.append((nome_file(nome_del_foglio, f"somme-per-{etichetta}", data), in_csv(somme(studio, per, peso, solo_sicuri), COLONNE_SOMME)))
-        file.append((nome_file(nome_del_foglio, f"ipotesi-per-{etichetta}", data), in_csv(ipotesi_per_gruppo(studio, per), COLONNE_IPOTESI)))
-        file.append(
-            (nome_file(nome_del_foglio, f"anisosillabismo-per-{etichetta}", data), in_csv(anisosillabismo_per_gruppo(studio, per), COLONNE_ANISOSILLABISMO))
-        )
+        righe_somme = somme(studio, per, peso, solo_sicuri, famiglie=famiglie)
+        if righe_somme or famiglie is None:
+            file.append((nome_file(nome_del_foglio, f"somme-per-{etichetta}", data), in_csv(righe_somme, COLONNE_SOMME)))
+        if includi_ipotesi:
+            file.append((nome_file(nome_del_foglio, f"ipotesi-per-{etichetta}", data), in_csv(ipotesi_per_gruppo(studio, per), COLONNE_IPOTESI)))
     return file

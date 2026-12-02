@@ -88,12 +88,15 @@ def test_contenuto_dei_versi(studio):
 
 
 def test_componimenti(studio):
+    assert "misura di base" not in COLONNE_COMPONIMENTI
+    assert "scarto medio in sillabe" not in COLONNE_COMPONIMENTI
     for c in studio["componimenti"]:
         assert c["versi"] >= c["versi sicuri"]
-        for chiave in ("quota entro la misura di base ±1", "quota entro la misura di base ±2"):
-            assert 0 <= c[chiave] <= 1
+        assert c["misura minima"] <= c["misura media"] <= c["misura massima"]
         assert c["categoria dell'ipotesi"]
-    assert studio["componimenti"][0]["misura di base"] == 11
+    assert studio["componimenti"][0]["misura minima"] == 11
+    assert studio["componimenti"][0]["misura massima"] == 11
+    assert studio["componimenti"][0]["misura media"] == 11.0
 
 
 def test_csv_per_excel_e_rilettura(studio):
